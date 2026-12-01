@@ -2,7 +2,7 @@
 
 English | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
-An **unofficial** IntelliJ IDEA plugin (plugin name: *Report Designer for BIRT*) for editing Eclipse BIRT 4.8 reports (`*.rptdesign`)
+An **unofficial** IntelliJ IDEA plugin (plugin name: *Rptdesign Editor*) for editing Eclipse BIRT 4.8 reports (`*.rptdesign`)
 exactly as in the Eclipse BIRT designer. The Eclipse BIRT 4.8 designer itself ships inside the plugin, so there is nothing else to install —
 no Eclipse, no separate Java, no BIRT runtime (it runs on the Java bundled with IntelliJ).
 

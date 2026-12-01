@@ -2,7 +2,7 @@
 
 [English](README.md) | 한국어 | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
-IntelliJ IDEA에서 Eclipse BIRT 4.8 리포트(`*.rptdesign`)를 이클립스 BIRT 디자이너와 똑같이 편집하는 **비공식** 플러그인 (플러그인 이름: Report Designer for BIRT).
+IntelliJ IDEA에서 Eclipse BIRT 4.8 리포트(`*.rptdesign`)를 이클립스 BIRT 디자이너와 똑같이 편집하는 **비공식** 플러그인 (플러그인 이름: Rptdesign Editor).
 플러그인 안에 이클립스 BIRT 디자이너 4.8이 들어 있어서 이클립스·Java·BIRT를 따로 설치하지 않는다 (IntelliJ 내장 Java로 실행).
 
 | 기능 | 내용 |

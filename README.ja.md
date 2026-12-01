@@ -3,7 +3,7 @@
 [English](README.md) | [한국어](README.ko.md) | 日本語 | [简体中文](README.zh-CN.md)
 
 IntelliJ IDEA で Eclipse BIRT 4.8 のレポート(`*.rptdesign`)を Eclipse BIRT デザイナーとまったく同じように編集できる **非公式** プラグインです
-(プラグイン名: *Report Designer for BIRT*)。Eclipse BIRT 4.8 デザイナー自体をプラグインに同梱しているため、Eclipse・Java・BIRT を
+(プラグイン名: *Rptdesign Editor*)。Eclipse BIRT 4.8 デザイナー自体をプラグインに同梱しているため、Eclipse・Java・BIRT を
 別途インストールする必要はありません(IntelliJ 同梱の Java で動作します)。
 
 > 現在、プラグインのメニューとメッセージは韓国語です。

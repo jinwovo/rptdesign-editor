@@ -2,7 +2,7 @@
 
 [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | 简体中文
 
-一个 **非官方** 的 IntelliJ IDEA 插件(插件名:*Report Designer for BIRT*),可以像在 Eclipse BIRT 设计器中一样编辑
+一个 **非官方** 的 IntelliJ IDEA 插件(插件名:*Rptdesign Editor*),可以像在 Eclipse BIRT 设计器中一样编辑
 Eclipse BIRT 4.8 报表(`*.rptdesign`)。插件内置了 Eclipse BIRT 4.8 设计器本身,因此无需另外安装 Eclipse、Java 或 BIRT
 (使用 IntelliJ 自带的 Java 运行)。
 

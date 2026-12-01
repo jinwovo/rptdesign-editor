@@ -1,9 +1,9 @@
 <idea-plugin>
     <id>io.github.intellijbirt</id>
-    <name>Report Designer for BIRT</name>
+    <name>Rptdesign Editor</name>
     <vendor url="https://github.com/jinwovo/intelliJ-birt">jinwovo</vendor>
     <description><![CDATA[
-    Unofficial plugin: edit Eclipse BIRT 4.8 report files (rptdesign) in IntelliJ IDEA with the original Eclipse BIRT designer — no Eclipse install needed.
+    Unofficial plugin: edit rptdesign report files (Eclipse BIRT 4.8 format) in IntelliJ IDEA with the original Eclipse BIRT designer — no Eclipse install needed.
     <ul>
       <li>Editor tabs: Layout · Master Page · Script · XML Source; tool windows: BIRT Property Editor · BIRT Data Explorer</li>
       <li>Structure view: data sources, data sets (SQL and script), parameters, body (tables, labels, …)</li>
