@@ -31,7 +31,7 @@ val eclipsePlugins = findProperty("eclipsePlugins") as String?
     ?: error("이클립스 plugins 폴더가 없습니다 — local.properties에 eclipsePlugins=... (local.properties.example 참고)")
 val edition = (findProperty("edition") as String?) ?: "full"
 require(edition == "full" || edition == "lite") { "edition은 full 또는 lite: $edition" }
-val pluginVersion = "0.13.0"
+val pluginVersion = "0.13.1"
 val bundleLists = listOf("bundles.txt") + if (edition == "full") listOf("bundles-full.txt") else emptyList()
 val bundleLines = bundleLists.flatMap { rootProject.file("render/$it").readLines(Charsets.UTF_8) }
 val designerBundles = bundleLines.filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split(",")[2] }
@@ -86,6 +86,14 @@ tasks.buildPlugin {
     archiveFileName.set(if (edition == "full") "intellij-birt-$pluginVersion.zip" else "intellij-birt-lite-$pluginVersion.zip")
 }
 
+// Marketplace에는 풀판만 — 경량판은 플러그인 ID가 같아서 함께 올리면 사용자는 버전이 높은 쪽 하나만 받게 됨
+tasks.publishPlugin {
+    val publishEdition = edition
+    doFirst {
+        check(publishEdition == "full") { "Marketplace에는 풀판만 올립니다 (-Pedition=lite로는 publishPlugin 불가)" }
+    }
+}
+
 // 2025.x 내장 Java가 21 — 그 버전 바이트코드로 (2026.x의 Java 25에서도 그대로 돎)
 //   컴파일러는 Gradle을 돌리는 JBR 25 (JDK 21을 따로 설치하지 않음)
 java {
@@ -113,6 +121,7 @@ intellijPlatform {
         id = "io.github.intellijbirt"
         name = "Report Designer for BIRT"
         version = if (edition == "full") pluginVersion else "$pluginVersion-lite"
+        changeNotes = "First release on JetBrains Marketplace: English plugin description and action names, plugin icon."
         ideaVersion {
             sinceBuild = "251"
             untilBuild = provider { null }

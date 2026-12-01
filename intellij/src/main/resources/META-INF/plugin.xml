@@ -1,20 +1,19 @@
 <idea-plugin>
     <id>io.github.intellijbirt</id>
     <name>Report Designer for BIRT</name>
-    <vendor url="https://github.com/jinwovo/intelliJ-birt">intelliJ-birt</vendor>
+    <vendor url="https://github.com/jinwovo/intelliJ-birt">jinwovo</vendor>
     <description><![CDATA[
-    Unofficial plugin: edit Eclipse BIRT 4.8 report files (rptdesign) in IntelliJ IDEA with the original Eclipse BIRT designer — no Eclipse install needed.<br>
-    비공식 플러그인 — IntelliJ에서 BIRT 4.8 리포트(rptdesign)를 이클립스 BIRT 디자이너 그대로 편집하고 검사·미리보기까지 (이클립스·Java 8 별도 설치 불필요).
+    Unofficial plugin: edit Eclipse BIRT 4.8 report files (rptdesign) in IntelliJ IDEA with the original Eclipse BIRT designer — no Eclipse install needed.
     <ul>
-      <li>편집기 탭: Layout · Master Page · Script · XML Source, 도구 창: BIRT Property Editor · BIRT Data Explorer</li>
-      <li>구조 보기: 데이터 소스, 데이터셋(SQL·스크립트), 파라미터, 본문(표·라벨…)</li>
-      <li>데이터셋 SQL·스크립트에 SQL·JavaScript 문법 강조</li>
-      <li>검사: 저장할 때 BIRT 4.8 엔진으로 검사해서 오류 줄 표시, 파일 형식이 4.8과 다르면 경고</li>
-      <li>미리보기: 파라미터 입력 → PDF(기본 뷰어)·HTML(IDE 탭). 설정한 차단 DB에 접속하는 리포트는 실행하지 않음</li>
+      <li>Editor tabs: Layout · Master Page · Script · XML Source; tool windows: BIRT Property Editor · BIRT Data Explorer</li>
+      <li>Structure view: data sources, data sets (SQL and script), parameters, body (tables, labels, …)</li>
+      <li>SQL and JavaScript highlighting in data set queries and scripts</li>
+      <li>Validation: checks the report with the BIRT 4.8 engine on save and marks the error lines; warns when the file format differs from 4.8</li>
+      <li>Preview: enter parameters → PDF (default viewer) or HTML (IDE tab). Reports that connect to a database you marked as blocked are not run</li>
     </ul>
-    Eclipse BIRT 디자이너 4.8 번들(EPL 등 각 번들의 라이선스)이 플러그인에 들어 있고, IntelliJ 내장 Java로 별도 프로세스에서 실행합니다.
-    DB 드라이버는 들어 있지 않으며 리포트 프로젝트의 WEB-INF/lib에서 찾습니다 (이클립스와 같음).
-    Eclipse·BIRT는 Eclipse Foundation의 상표이며, 이 플러그인은 Eclipse Foundation과 관계가 없습니다.
+    The Eclipse BIRT 4.8 designer bundles (each under its own license, mostly EPL) are included and run in a separate process on the IDE's bundled Java, so no Eclipse or Java 8 install is needed.
+    No database drivers are included; they are looked up in the report project's WEB-INF/lib, as in Eclipse.
+    Eclipse and BIRT are trademarks of the Eclipse Foundation. This plugin is not affiliated with the Eclipse Foundation.
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
@@ -66,15 +65,15 @@
         <group id="BirtTools.Group">
             <separator/>
             <action id="BirtTools.PreviewPdf" class="io.github.intellijbirt.idea.BirtActions$PreviewPdf"
-                    text="BIRT 미리보기 (PDF)" description="BIRT 4.8 엔진으로 PDF를 만들어 기본 뷰어로 엽니다"/>
+                    text="BIRT Preview (PDF)" description="Render the report as PDF with the BIRT 4.8 engine and open it in the default viewer"/>
             <action id="BirtTools.PreviewHtml" class="io.github.intellijbirt.idea.BirtActions$PreviewHtml"
-                    text="BIRT 미리보기 (HTML)" description="BIRT 4.8 엔진으로 HTML을 만들어 IDE 탭으로 엽니다"/>
+                    text="BIRT Preview (HTML)" description="Render the report as HTML with the BIRT 4.8 engine and open it in an IDE tab"/>
             <action id="BirtTools.PreviewOther" class="io.github.intellijbirt.idea.BirtActions$PreviewOther"
-                    text="BIRT 미리보기 (다른 형식…)" description="DOCX·PPTX·ODT 등 이 BIRT 엔진이 만들 수 있는 형식으로 만들어 그 형식의 기본 프로그램으로 엽니다"/>
+                    text="BIRT Preview (Other Format…)" description="Render the report in another format this BIRT engine supports (DOCX, PPTX, ODT, …) and open it in the default application for that format"/>
             <action id="BirtTools.Validate" class="io.github.intellijbirt.idea.BirtActions$Validate"
-                    text="BIRT 검사" description="BIRT 4.8 모델 엔진으로 리포트를 검사합니다"/>
+                    text="Validate BIRT Report" description="Validate the report with the BIRT 4.8 model engine"/>
             <action id="BirtTools.OpenInEclipse" class="io.github.intellijbirt.idea.BirtActions$OpenInEclipse"
-                    text="이클립스 BIRT 디자이너로 열기" description="설정한 이클립스(BIRT 디자이너)에서 이 리포트를 엽니다"/>
+                    text="Open in Eclipse BIRT Designer" description="Open this report in the configured Eclipse with the BIRT designer"/>
             <add-to-group group-id="EditorPopupMenu" anchor="last"/>
             <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
             <add-to-group group-id="ToolsMenu" anchor="last"/>
