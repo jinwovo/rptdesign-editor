@@ -1,4 +1,4 @@
-rootProject.name = "intelliJ-birt"
+rootProject.name = "rptdesign-editor"
 
 // intellij : IntelliJ 플러그인 (rptdesign 편집기 탭·도구 창·구조 보기·저장·검사·미리보기 연결)
 // render   : 이클립스 BIRT 디자이너 4.8을 돌리는 OSGi 번들 — 플러그인이 별도 JVM으로 상주 실행 (편집기·보조 창 끼워 넣기, 검사·PDF·HTML)

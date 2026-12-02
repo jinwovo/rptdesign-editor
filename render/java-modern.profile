@@ -7,7 +7,7 @@
 # 
 # Contributors:
 #     IBM Corporation - initial API and implementation
-#     intelliJ-birt - copied from JavaSE-1.8.profile of org.eclipse.osgi 3.11 and removed the Java EE / CORBA
+#     Rptdesign Editor - copied from JavaSE-1.8.profile of org.eclipse.osgi 3.11 and removed the Java EE / CORBA
 #                     packages that the JDK no longer provides since Java 11 (javax.activation, javax.annotation,
 #                     javax.jws, javax.transaction, javax.xml.bind, javax.xml.soap, javax.xml.ws, javax.rmi.CORBA, org.omg.*)
 ###############################################################################

@@ -1,4 +1,4 @@
-# intelliJ-birt
+# Rptdesign Editor
 
 [English](README.md) | 한국어 | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 

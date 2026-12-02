@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>io.github.jinwovo.rptdesign</id>
     <name>Rptdesign Editor</name>
-    <vendor url="https://github.com/jinwovo/intelliJ-birt">jinwovo</vendor>
+    <vendor url="https://github.com/jinwovo/rptdesign-editor">jinwovo</vendor>
     <description><![CDATA[
     Unofficial plugin: edit rptdesign report files (Eclipse BIRT 4.8 format) in IntelliJ IDEA with the original Eclipse BIRT designer — no Eclipse install needed.
     <ul>
