@@ -34,8 +34,8 @@ final class BirtParamDialog extends DialogWrapper {
             JsonObject p = e.getAsJsonObject();
             defs.put(p.get("name").getAsString(), p);
         }
-        setTitle("BIRT 미리보기 (" + format.toUpperCase() + ") — " + reportName);
-        setOKButtonText("미리보기");
+        setTitle("BIRT Preview (" + format.toUpperCase() + ") — " + reportName);
+        setOKButtonText("Preview");
         init();
     }
 
@@ -43,7 +43,7 @@ final class BirtParamDialog extends DialogWrapper {
     protected @Nullable JComponent createCenterPanel() {
         FormBuilder form = FormBuilder.createFormBuilder();
         if (defs.isEmpty()) {
-            form.addComponent(new JBLabel("파라미터 없음"));
+            form.addComponent(new JBLabel("No parameters"));
         }
         PropertiesComponent store = PropertiesComponent.getInstance(project);
         for (Map.Entry<String, JsonObject> e : defs.entrySet()) {
@@ -54,14 +54,14 @@ final class BirtParamDialog extends DialogWrapper {
             fields.put(e.getKey(), field);
             boolean required = p.has("required") && p.get("required").getAsBoolean();
             String label = e.getKey() + " (" + StringUtil.notNullize(BirtValidateAnnotator.str(p, "dataType"), "string")
-                    + (required ? ", 필수" : "") + "):";
+                    + (required ? ", required" : "") + "):";
             form.addLabeledComponent(label, field);
             String prompt = BirtValidateAnnotator.str(p, "prompt");
             if (prompt != null && !prompt.equals(e.getKey())) {
                 form.addComponentToRightColumn(new JBLabel(prompt));
             }
         }
-        form.addComponent(new JBLabel("허용·차단 DB 목록(설정, " + BirtCliRunner.PROJECT_CONFIG + ")에 따라 실행하지 않을 수 있습니다. 결과가 비어 있으면 조회 결과가 0건인 것입니다."));
+        form.addComponent(new JBLabel("The report may not run, depending on the allowed/blocked database lists (settings, " + BirtCliRunner.PROJECT_CONFIG + "). An empty result means the query returned no rows."));
         return form.getPanel();
     }
 
@@ -72,10 +72,10 @@ final class BirtParamDialog extends DialogWrapper {
             String v = e.getValue().getText().trim();
             boolean required = p.has("required") && p.get("required").getAsBoolean();
             if (required && v.isEmpty()) {
-                return new ValidationInfo("필수 파라미터입니다", e.getValue());
+                return new ValidationInfo("This parameter is required", e.getValue());
             }
             if ("integer".equals(BirtValidateAnnotator.str(p, "dataType")) && !v.isEmpty() && !v.matches("-?\\d+")) {
-                return new ValidationInfo("정수를 입력하세요", e.getValue());
+                return new ValidationInfo("Enter an integer", e.getValue());
             }
         }
         return null;

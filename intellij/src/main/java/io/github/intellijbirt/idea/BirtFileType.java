@@ -25,7 +25,7 @@ public final class BirtFileType extends XmlLikeFileType {
 
     @Override
     public @NotNull String getDescription() {
-        return "BIRT 리포트 (rptdesign)";
+        return "BIRT report (rptdesign)";
     }
 
     @Override

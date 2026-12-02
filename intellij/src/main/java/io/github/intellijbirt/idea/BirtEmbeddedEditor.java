@@ -85,7 +85,7 @@ final class BirtEmbeddedEditor extends UserDataHolderBase implements FileEditor 
 
         status.setBorder(JBUI.Borders.empty(4, 8));
         status.setForeground(UIUtil.getContextHelpForeground());
-        status.setText(title + " — 이클립스 BIRT 편집기를 여는 중… (처음 한 번은 몇 초 걸림)");
+        status.setText(title + " — opening the Eclipse BIRT editor… (the first time takes a few seconds)");
         panel.add(status, BorderLayout.NORTH);
         host.setBackground(new Color(0xF0F0F0));
         panel.add(host, BorderLayout.CENTER);
@@ -123,7 +123,7 @@ final class BirtEmbeddedEditor extends UserDataHolderBase implements FileEditor 
             try {
                 BirtDesignerServer.getInstance().send("reload", key, owner.file.getPath()).get(120, TimeUnit.SECONDS);
             } catch (Exception e) {
-                LOG.warn("BIRT 편집기 다시 읽기 실패", e);
+                LOG.warn("Could not reload the BIRT editor", e);
             }
         });
     }
@@ -148,8 +148,8 @@ final class BirtEmbeddedEditor extends UserDataHolderBase implements FileEditor 
                 return;
             }
             int answer = Messages.showYesNoCancelDialog(project,
-                    "XML 리포트 디자인 소스가 바뀌었습니다. 변경 내용을 저장할까요?", title,
-                    "예", "아니요", "취소", Messages.getQuestionIcon());
+                    "XML Report Design source has been changed. Do you want to save the changes?", title,
+                    "Yes", "No", "Cancel", Messages.getQuestionIcon());
             if (answer == Messages.YES) {
                 sync.saveForReload();
                 attachNow(true);
@@ -210,7 +210,7 @@ final class BirtEmbeddedEditor extends UserDataHolderBase implements FileEditor 
                     }
                     if (!readyToReopen()) {
                         ApplicationManager.getApplication().invokeLater(() -> {
-                            status.setText(title + " — 설계 화면을 다시 열지 않았습니다. 파일을 닫았다 열면 다시 엽니다.");
+                            status.setText(title + " — the designer was not reopened. Close and reopen the file to open it again.");
                             status.setVisible(true);
                         }, ModalityState.any());
                         return;
@@ -224,10 +224,10 @@ final class BirtEmbeddedEditor extends UserDataHolderBase implements FileEditor 
                     BirtViewWindows.designerAttached();
                 }, ModalityState.any());
             } catch (Exception e) {
-                LOG.warn("BIRT 편집기 끼워 넣기 실패", e);
+                LOG.warn("Could not embed the BIRT editor", e);
                 Throwable c = e.getCause() != null ? e.getCause() : e;
                 ApplicationManager.getApplication().invokeLater(() -> {
-                    status.setText(title + "을 열지 못했습니다: " + c.getMessage());
+                    status.setText(title + " could not be opened: " + c.getMessage());
                     status.setVisible(true);
                 }, ModalityState.any());
             }
@@ -235,7 +235,7 @@ final class BirtEmbeddedEditor extends UserDataHolderBase implements FileEditor 
     }
 
     /** 서버가 이 파일의 편집기가 없다고 할 때의 메시지 (render EmbeddedEditors.session) */
-    private static final String NOT_OPENED = "열리지 않은 편집기";
+    private static final String NOT_OPENED = "Editor not open";
 
     /**
      * 편집기를 다시 열어도 되는지 — 편집기는 디스크 파일을 읽으므로 저장 안 한 내용이 있으면 이클립스처럼 저장할지 물어봄
@@ -249,8 +249,8 @@ final class BirtEmbeddedEditor extends UserDataHolderBase implements FileEditor 
         boolean[] ready = {false};
         ApplicationManager.getApplication().invokeAndWait(() -> {
             int answer = Messages.showYesNoCancelDialog(project,
-                    "설계 화면을 다시 열어야 합니다. 저장하지 않은 변경 내용을 먼저 저장할까요?", title,
-                    "저장", "저장 안 함", "취소", Messages.getQuestionIcon());
+                    "The designer needs to be reopened. Save your unsaved changes first?", title,
+                    "Save", "Don't Save", "Cancel", Messages.getQuestionIcon());
             if (answer == Messages.YES) {
                 FileDocumentManager.getInstance().saveDocument(doc);
                 ready[0] = true;
@@ -279,7 +279,7 @@ final class BirtEmbeddedEditor extends UserDataHolderBase implements FileEditor 
         try {
             send("detach", key).get(2, TimeUnit.SECONDS);
         } catch (Exception e) {
-            LOG.info("BIRT 편집기 떼어 내기: " + e);
+            LOG.info("Detaching the BIRT editor: " + e);
         }
     }
 

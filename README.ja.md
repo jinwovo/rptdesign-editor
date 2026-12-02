@@ -16,7 +16,7 @@ IntelliJ IDEA で Eclipse BIRT 4.8 のレポート(`*.rptdesign`)を Eclipse BIR
 | 保存 | Eclipse と同じく Ctrl+S のときだけ保存(自動保存なし)。未保存のタブには `*`、閉じるときに保存するか確認 |
 | ショートカット | デザイナー内で Ctrl+Z · Y · C · X · V · A · S |
 | 構造ビュー・ハイライト | データソース(接続 URL のみ)・データセット・パラメーター・本文、SQL と JavaScript のハイライト |
-| 検証・プレビュー | 保存したファイルを BIRT 4.8 エンジンで検証(エラーを該当行に表示)。右クリック > BIRT プレビューで PDF、HTML、その他の形式(DOC、DOCX、PPT、PPTX、ODT、ODS、PostScript) — Eclipse の Run > View Report と同じ形式 |
+| 検証・プレビュー | 保存したファイルを BIRT 4.8 エンジンで検証(エラーを該当行に表示)。右クリック > BIRT Preview で PDF、HTML、その他の形式(DOC、DOCX、PPT、PPTX、ODT、ODS、PostScript) — Eclipse の Run > View Report と同じ形式 |
 
 BIRT 4.8 デザイナーのエディター内 Preview タブは BIRT 自身が無効にしているため(Bugzilla 421879)、このプラグインにもありません。
 プレビューは上記のメニューから行います。
@@ -42,10 +42,10 @@ Windows、IntelliJ IDEA 2025.1 以降(2025.1・2026.1・2026.2 で互換性を�
 | 項目 | 既定値 |
 |---|---|
 | Java | IntelliJ 同梱の Java |
-| プレビュー許可 DB | なし(制限なし)。設定すると、そのアドレスに接続するレポートだけを実行 |
-| プレビュー拒否 DB | なし。設定すると、そのアドレスに接続するレポートはプレビューせず、データセットの Preview Results もブロック |
-| JDBC ドライバー jar | なし。レポートのプロジェクトの `WEB-INF/lib` にあればそれを使用 |
-| (任意)Eclipse | なし |
+| Preview allowed DBs | なし(制限なし)。設定すると、そのアドレスに接続するレポートだけを実行 |
+| Preview blocked DBs | なし。設定すると、そのアドレスに接続するレポートはプレビューせず、データセットの Preview Results もブロック |
+| JDBC driver jars | なし。レポートのプロジェクトの `WEB-INF/lib` にあればそれを使用 |
+| Eclipse (optional) | なし |
 
 接続情報はレポートファイルに書かれたものを使います。JDBC ドライバーは Eclipse BIRT デザイナーと同じく、レポートを含むプロジェクトの
 `WEB-INF/lib`(Web プロジェクトの Web App Libraries)から探します。**プラグインには DB ドライバーは含まれていません。**

@@ -46,7 +46,7 @@ public abstract class BirtViewWindows implements ToolWindowFactory, DumbAware {
     public static final class PropertyEditor extends BirtViewWindows {
         public PropertyEditor() {
             super("org.eclipse.birt.report.designer.ui.attributes.AttributeView",
-                    "rptdesign 파일의 Layout 탭을 열면 고른 요소의 속성이 여기에 보입니다.");
+                    "Open the Layout tab of an rptdesign file to see the selected element's properties here.");
         }
     }
 
@@ -54,7 +54,7 @@ public abstract class BirtViewWindows implements ToolWindowFactory, DumbAware {
     public static final class DataExplorer extends BirtViewWindows {
         public DataExplorer() {
             super("org.eclipse.birt.report.designer.ui.views.data.DataView",
-                    "rptdesign 파일의 Layout 탭을 열면 데이터 소스·데이터셋·파라미터가 여기에 보입니다.");
+                    "Open the Layout tab of an rptdesign file to see its data sources, data sets and parameters here.");
         }
     }
 
@@ -62,7 +62,7 @@ public abstract class BirtViewWindows implements ToolWindowFactory, DumbAware {
     public static final class Outline extends BirtViewWindows {
         public Outline() {
             super("org.eclipse.ui.views.ContentOutline",
-                    "rptdesign 파일의 Layout 탭을 열면 리포트 구조가 여기에 보입니다.");
+                    "Open the Layout tab of an rptdesign file to see the report outline here.");
         }
     }
 
@@ -70,7 +70,7 @@ public abstract class BirtViewWindows implements ToolWindowFactory, DumbAware {
     public static final class ResourceExplorer extends BirtViewWindows {
         public ResourceExplorer() {
             super("org.eclipse.birt.report.designer.ui.lib.explorer.view",
-                    "rptdesign 파일의 Layout 탭을 열면 라이브러리·리소스가 여기에 보입니다.");
+                    "Open the Layout tab of an rptdesign file to see libraries and resources here.");
         }
     }
 
@@ -212,9 +212,9 @@ public abstract class BirtViewWindows implements ToolWindowFactory, DumbAware {
                     server.send("vresize", view, String.valueOf(w), String.valueOf(h)).get(30, TimeUnit.SECONDS);
                     ApplicationManager.getApplication().invokeLater(() -> status.setVisible(false), ModalityState.any());
                 } catch (Exception e) {
-                    LOG.warn("BIRT 보조 창 끼워 넣기 실패: " + view, e);
+                    LOG.warn("Could not embed the BIRT view: " + view, e);
                     Throwable c = e.getCause() != null ? e.getCause() : e;
-                    ApplicationManager.getApplication().invokeLater(() -> showStatus("열지 못했습니다: " + c.getMessage()),
+                    ApplicationManager.getApplication().invokeLater(() -> showStatus("Could not open: " + c.getMessage()),
                             ModalityState.any());
                 }
             });
@@ -228,7 +228,7 @@ public abstract class BirtViewWindows implements ToolWindowFactory, DumbAware {
             try {
                 BirtDesignerServer.getInstance().send("vdetach", view).get(2, TimeUnit.SECONDS);
             } catch (Exception e) {
-                LOG.info("BIRT 보조 창 떼어 내기: " + e);
+                LOG.info("Detaching the BIRT view: " + e);
             }
         }
 

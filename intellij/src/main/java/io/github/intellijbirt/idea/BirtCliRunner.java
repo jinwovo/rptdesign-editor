@@ -56,7 +56,7 @@ public final class BirtCliRunner {
                 return json.get("error").getAsString();
             }
             String tail = stderr == null ? "" : StringUtil.last(stderr.trim(), 600, true).toString();
-            return "birt-cli 종료 코드 " + exitCode + (tail.isEmpty() ? "" : " — " + tail);
+            return "birt-cli exit code " + exitCode + (tail.isEmpty() ? "" : " — " + tail);
         }
     }
 
@@ -83,13 +83,13 @@ public final class BirtCliRunner {
             String json = r.length > 1 ? String.join("\t", Arrays.copyOfRange(r, 1, r.length)) : "";
             return new Result(r.length > 0 ? Integer.parseInt(r[0]) : 1, parse(json), "");
         } catch (TimeoutException e) {
-            return new Result(-1, null, "시간 초과 (" + timeoutSeconds + "초)");
+            return new Result(-1, null, "Timed out (" + timeoutSeconds + " s)");
         } catch (java.util.concurrent.ExecutionException e) {
             Throwable c = e.getCause() != null ? e.getCause() : e;
-            throw new SetupException("설계 화면 서버 실행 실패: " + c.getMessage());
+            throw new SetupException("Could not start the designer server: " + c.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return new Result(-1, null, "중단됨");
+            return new Result(-1, null, "Canceled");
         } finally {
             server.release();
         }
@@ -119,13 +119,13 @@ public final class BirtCliRunner {
         if (StringUtil.isNotEmpty(configured)) {
             Path exe = javaExe(Paths.get(configured));
             if (exe == null) {
-                throw new SetupException("설정한 Java 폴더에 bin/java가 없습니다: " + configured + " (Settings > Tools > BIRT 4.8)");
+                throw new SetupException("No bin/java in the configured Java folder: " + configured + " (Settings > Tools > BIRT 4.8)");
             }
             return exe;
         }
         Path exe = javaExe(Paths.get(System.getProperty("java.home")));
         if (exe == null) {
-            throw new SetupException("IntelliJ 내장 Java를 찾지 못했습니다 — Settings > Tools > BIRT 4.8에서 Java를 지정하세요");
+            throw new SetupException("Could not find the Java bundled with IntelliJ — set Java in Settings > Tools > BIRT 4.8");
         }
         return exe;
     }
@@ -186,7 +186,7 @@ public final class BirtCliRunner {
                 return p;
             }
         }
-        throw new SetupException("플러그인 폴더를 찾지 못했습니다: " + jar);
+        throw new SetupException("Could not find the plugin folder: " + jar);
     }
 
     private static final Pattern ODA_URL = Pattern.compile("<property name=\"odaURL\">([^<]*)</property>");
@@ -205,7 +205,7 @@ public final class BirtCliRunner {
             }
         } catch (IOException ignored) {
             // 못 읽으면 확인 없이 진행하지 않도록 빈 목록 대신 표시용 문구
-            hosts.add("(리포트를 읽지 못함)");
+            hosts.add("(could not read the report)");
         }
         return hosts;
     }

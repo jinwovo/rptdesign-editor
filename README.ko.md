@@ -13,7 +13,7 @@ IntelliJ IDEA에서 Eclipse BIRT 4.8 리포트(`*.rptdesign`)를 이클립스 BI
 | 저장 | 이클립스처럼 Ctrl+S로만 (자동 저장 안 함). 저장 안 한 탭은 이름 앞에 `*`, 닫을 때 저장할지 물어봄 |
 | 단축키 | 설계 화면 안 Ctrl+Z·Y·C·X·V·A·S |
 | 구조 보기·문법 강조 | 데이터 소스(접속 주소만)·데이터셋·파라미터·본문, SQL·JavaScript 강조 |
-| 검사·미리보기 | 저장한 파일을 BIRT 4.8 엔진으로 검사(오류 줄 표시), 우클릭 > BIRT 미리보기 PDF·HTML·다른 형식(DOC·DOCX·PPT·PPTX·ODT·ODS·PostScript) — 이클립스 Run > View Report와 같은 형식 |
+| 검사·미리보기 | 저장한 파일을 BIRT 4.8 엔진으로 검사(오류 줄 표시), 우클릭 > BIRT Preview로 PDF·HTML·다른 형식(DOC·DOCX·PPT·PPTX·ODT·ODS·PostScript) — 이클립스 Run > View Report와 같은 형식 |
 
 BIRT 4.8 디자이너의 편집기 안 Preview 탭은 BIRT가 스스로 꺼 두었으므로(Bugzilla 421879) 이 플러그인에도 없다. 미리보기는 위 메뉴로 한다.
 
@@ -37,10 +37,10 @@ Windows, IntelliJ IDEA 2025.1 이상 (2025.1·2026.1·2026.2 호환 검사)
 | 항목 | 기본 |
 |---|---|
 | Java | IntelliJ 내장 Java |
-| 미리보기 허용 DB | 없음 (제한 없음). 적으면 그 주소에 접속하는 리포트만 실행 |
-| 미리보기 차단 DB | 없음. 적어 두면 그 주소에 접속하는 리포트는 미리보기·데이터셋 Preview Results를 하지 않음 |
-| JDBC 드라이버 jar | 없음. 리포트 프로젝트의 `WEB-INF/lib`에 있으면 그걸 씀 |
-| (선택) 이클립스 | 없음 |
+| Preview allowed DBs | 없음 (제한 없음). 적으면 그 주소에 접속하는 리포트만 실행 |
+| Preview blocked DBs | 없음. 적어 두면 그 주소에 접속하는 리포트는 미리보기·데이터셋 Preview Results를 하지 않음 |
+| JDBC driver jars | 없음. 리포트 프로젝트의 `WEB-INF/lib`에 있으면 그걸 씀 |
+| Eclipse (optional) | 없음 |
 
 DB 접속 정보는 리포트 파일에 적힌 것을 쓰고, 드라이버는 이클립스 BIRT 디자이너처럼 리포트가 있는 프로젝트의 `WEB-INF/lib`
 (웹 프로젝트의 Web App Libraries)에서 찾는다. **플러그인에는 DB 드라이버가 들어 있지 않다.** `WEB-INF/lib`에서는 파일 이름으로 드라이버를 고르므로

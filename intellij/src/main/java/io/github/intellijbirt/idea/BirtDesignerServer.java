@@ -124,7 +124,7 @@ public final class BirtDesignerServer implements Disposable {
                 }
             }
         } catch (Exception e) {
-            LOG.warn("JDBC 드라이버 복사 실패", e);
+            LOG.warn("Could not copy JDBC drivers", e);
         }
     }
 
@@ -180,8 +180,28 @@ public final class BirtDesignerServer implements Disposable {
      */
     public CompletableFuture<String[]> send(String command, String... args) {
         CompletableFuture<String[]> result = new CompletableFuture<>();
+        CompletableFuture<Void> started;
+        synchronized (lock) {
+            started = process != null && process.isAlive() ? ready : null;
+        }
+        if (started != null && started.isDone() && !started.isCompletedExceptionally()) {
+            write(result, command, args);
+        } else {
+            // 서버를 띄우는 중(처음 몇 초)이면 기다리지 않고 작업 스레드에서 이어 보냄 — 화면 스레드(EDT)에서 불려도 멈추지 않게
+            ApplicationManager.getApplication().executeOnPooledThread(() -> {
+                try {
+                    ensureStarted().get(120, TimeUnit.SECONDS);
+                    write(result, command, args);
+                } catch (Exception e) {
+                    result.completeExceptionally(e);
+                }
+            });
+        }
+        return result;
+    }
+
+    private void write(CompletableFuture<String[]> result, String command, String... args) {
         try {
-            ensureStarted().get(120, TimeUnit.SECONDS);
             String id = String.valueOf(ids.incrementAndGet());
             pending.put(id, result);
             List<String> line = new ArrayList<>();
@@ -195,7 +215,6 @@ public final class BirtDesignerServer implements Disposable {
         } catch (Exception e) {
             result.completeExceptionally(e);
         }
-        return result;
     }
 
     private CompletableFuture<Void> ensureStarted() throws IOException, BirtCliRunner.SetupException {
@@ -207,7 +226,7 @@ public final class BirtDesignerServer implements Disposable {
             Path designer = BirtCliRunner.pluginPath().resolve("designer");
             File plugins = designer.resolve("plugins").toFile();
             if (!plugins.isDirectory()) {
-                throw new BirtCliRunner.SetupException("플러그인에 설계 화면 번들이 없습니다: " + plugins);
+                throw new BirtCliRunner.SetupException("The designer bundles are missing from the plugin: " + plugins);
             }
             File home = home();
             File config = new File(home, "config");
@@ -272,7 +291,7 @@ public final class BirtDesignerServer implements Disposable {
                         try {
                             l.accept(event);
                         } catch (RuntimeException e) {
-                            LOG.warn("BIRT 설계 화면 서버 알림 처리 실패", e);
+                            LOG.warn("Could not handle a BIRT designer server event", e);
                         }
                     }
                 } else if ("ok".equals(f[0]) && f.length >= 2) {
@@ -288,10 +307,10 @@ public final class BirtDesignerServer implements Disposable {
                 }
             }
         } catch (IOException e) {
-            LOG.info("BIRT 설계 화면 서버 출력 읽기 끝: " + e);
+            LOG.info("BIRT designer server output ended: " + e);
         }
         // 서버가 끝남 — 기다리던 요청은 실패로, 다음 요청 때 다시 시작
-        IOException gone = new IOException("설계 화면 서버가 종료됐습니다 (로그: " + new File(home(), "server.log") + ")");
+        IOException gone = new IOException("The designer server has stopped (log: " + new File(home(), "server.log") + ")");
         started.completeExceptionally(gone);
         pending.values().forEach(r -> r.completeExceptionally(gone));
         pending.clear();
@@ -341,7 +360,7 @@ public final class BirtDesignerServer implements Disposable {
         crc.update(Files.readAllBytes(render.toPath()));
         info.append("#render=").append(Long.toHexString(crc.getValue())).append('\n');
         if (framework == null || launcher == null || simpleConfigurator == null) {
-            throw new IOException("bundles.txt에 OSGi 프레임워크·launcher·simpleconfigurator가 없습니다");
+            throw new IOException("bundles.txt is missing the OSGi framework, launcher or simpleconfigurator");
         }
 
         File bundlesInfo = new File(config, "bundles.info");

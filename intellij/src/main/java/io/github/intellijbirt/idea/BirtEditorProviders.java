@@ -32,7 +32,8 @@ public final class BirtEditorProviders {
 
         @Override
         public boolean accept(@NotNull Project project, @NotNull VirtualFile file) {
-            return BirtFileType.isReport(file);
+            // 디스크의 실제 파일만 — 미리보기 탭 같은 메모리 파일은 이름이 .rptdesign이어도 내용이 없어 편집기를 만들 수 없음
+            return file.isInLocalFileSystem() && BirtFileType.isReport(file);
         }
 
         @Override

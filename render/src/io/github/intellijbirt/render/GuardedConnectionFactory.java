@@ -33,16 +33,16 @@ public final class GuardedConnectionFactory implements IConnectionFactory {
         String target = url == null ? "" : url;
         for (String d : deny) {
             if (target.contains(d)) {
-                throw new SQLException("이 DB는 접속하지 않도록 막혀 있습니다 (미리보기 차단 DB: " + d + ")", "28000");
+                throw new SQLException("Connections to this database are blocked (preview blocked DBs: " + d + ")", "28000");
             }
         }
         if (!allow.isEmpty() && allow.stream().noneMatch(target::contains)) {
-            throw new SQLException("미리보기 허용 DB가 아니라 접속하지 않습니다 (허용: " + String.join(", ", allow) + ")", "28000");
+            throw new SQLException("Not connecting: this database is not in the preview allowed DBs (allowed: " + String.join(", ", allow) + ")", "28000");
         }
         try {
             JDBCDriverManager.getInstance().loadAndRegisterDriver(driverClass, null);
         } catch (Exception e) {
-            throw new SQLException("JDBC 드라이버를 찾지 못했습니다: " + driverClass, e);
+            throw new SQLException("JDBC driver not found: " + driverClass, e);
         }
         return DriverManager.getConnection(url, connectionProperties);
     }

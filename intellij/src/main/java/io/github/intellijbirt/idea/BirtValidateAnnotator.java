@@ -77,7 +77,7 @@ public final class BirtValidateAnnotator extends ExternalAnnotator<VirtualFile, 
             return;
         }
         if (result.has("setupError")) {
-            holder.newAnnotation(HighlightSeverity.WEAK_WARNING, "BIRT 검사 안 함: " + result.get("setupError").getAsString())
+            holder.newAnnotation(HighlightSeverity.WEAK_WARNING, "BIRT validation skipped: " + result.get("setupError").getAsString())
                     .fileLevel().create();
             return;
         }
@@ -92,11 +92,11 @@ public final class BirtValidateAnnotator extends ExternalAnnotator<VirtualFile, 
         String createdBy = str(result, "createdBy");
         if (version != null && !EXPECTED_VERSION.equals(version)) {
             holder.newAnnotation(HighlightSeverity.WARNING,
-                    "BIRT 파일 형식 " + version + " — 서버 BIRT 4.8은 " + EXPECTED_VERSION
-                            + ". 다른 버전 디자이너로 저장했으면 서버에서 안 열리거나 다르게 나올 수 있음").fileLevel().create();
+                    "BIRT file format " + version + " — BIRT 4.8 uses " + EXPECTED_VERSION
+                            + ". If it was saved with another designer version, it may not open or may look different on a BIRT 4.8 server").fileLevel().create();
         } else if (createdBy != null && !createdBy.contains(EXPECTED_DESIGNER)) {
             holder.newAnnotation(HighlightSeverity.WEAK_WARNING,
-                    "작성 디자이너: " + createdBy + " (서버는 BIRT " + EXPECTED_DESIGNER + ")").fileLevel().create();
+                    "Created by designer: " + createdBy + " (expected BIRT " + EXPECTED_DESIGNER + ")").fileLevel().create();
         }
     }
 

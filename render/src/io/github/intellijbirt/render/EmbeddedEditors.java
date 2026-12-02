@@ -466,7 +466,7 @@ final class EmbeddedEditors {
     static boolean setScriptText(String key, String text) throws Exception {
         IEditorPart script = scriptEditor(session(key));
         if (script == null) {
-            throw new IllegalStateException("Script 페이지가 아님");
+            throw new IllegalStateException("Not the Script page");
         }
         Object viewer = script.getClass().getMethod("getViewer").invoke(script);
         StyledText widget = (StyledText) viewer.getClass().getMethod("getTextWidget").invoke(viewer);
@@ -510,7 +510,7 @@ final class EmbeddedEditors {
                 return;
             }
         }
-        throw new IllegalArgumentException("편집 화면에 없는 요소: " + elementId);
+        throw new IllegalArgumentException("Element not in the editor: " + elementId);
     }
 
     static void resize(String key, int w, int h) {
@@ -526,7 +526,7 @@ final class EmbeddedEditors {
         Session s = session(key);
         org.eclipse.birt.report.model.api.DesignElementHandle e = s.model.getElementByID(elementId);
         if (e == null) {
-            throw new IllegalArgumentException("요소 없음: " + elementId);
+            throw new IllegalArgumentException("No such element: " + elementId);
         }
         e.setProperty(name, value.isEmpty() ? null : value);
     }
@@ -603,7 +603,7 @@ final class EmbeddedEditors {
             s = null;
         }
         if (s == null) {
-            throw new IllegalStateException("열리지 않은 편집기: " + key);
+            throw new IllegalStateException("Editor not open: " + key);
         }
         return s;
     }

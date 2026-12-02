@@ -128,7 +128,7 @@ final class BirtDesignerSync implements Disposable {
             try {
                 text = StringUtil.convertLineSeparators(new String(Files.readAllBytes(Paths.get(e[2])), StandardCharsets.UTF_8));
             } catch (IOException ex) {
-                LOG.warn("BIRT 편집기 내용 읽기 실패: " + e[2], ex);
+                LOG.warn("Could not read the BIRT editor content: " + e[2], ex);
                 return;
             }
             ApplicationManager.getApplication().invokeLater(() -> apply(text), ModalityState.nonModal());
@@ -152,7 +152,7 @@ final class BirtDesignerSync implements Disposable {
         }
         applying = true;
         try {
-            WriteCommandAction.runWriteCommandAction(project, "BIRT 디자이너 편집", null, () -> replaceChanged(document, text));
+            WriteCommandAction.runWriteCommandAction(project, "BIRT Designer Edit", null, () -> replaceChanged(document, text));
         } finally {
             applying = false;
         }

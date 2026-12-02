@@ -16,7 +16,7 @@ Eclipse BIRT 4.8 报表(`*.rptdesign`)。插件内置了 Eclipse BIRT 4.8 设计
 | 保存 | 与 Eclipse 相同,只在按 Ctrl+S 时保存(不自动保存)。未保存的标签页标有 `*`,关闭时询问是否保存 |
 | 快捷键 | 设计器内的 Ctrl+Z · Y · C · X · V · A · S |
 | 结构视图与高亮 | 数据源(仅连接 URL)、数据集、参数、正文;SQL 和 JavaScript 语法高亮 |
-| 校验与预览 | 用 BIRT 4.8 引擎校验已保存的文件(在对应行显示错误)。右键 > BIRT 预览,可生成 PDF、HTML 或其他格式(DOC、DOCX、PPT、PPTX、ODT、ODS、PostScript) — 与 Eclipse 的 Run > View Report 相同的格式 |
+| 校验与预览 | 用 BIRT 4.8 引擎校验已保存的文件(在对应行显示错误)。右键 > BIRT Preview,可生成 PDF、HTML 或其他格式(DOC、DOCX、PPT、PPTX、ODT、ODS、PostScript) — 与 Eclipse 的 Run > View Report 相同的格式 |
 
 BIRT 4.8 设计器编辑器内的 Preview 标签页已被 BIRT 自身禁用(Bugzilla 421879),因此本插件也没有该标签页。请使用上述预览菜单。
 
@@ -40,10 +40,10 @@ Windows,IntelliJ IDEA 2025.1 或更高版本(已在 2025.1、2026.1、2026.2 上
 | 项目 | 默认值 |
 |---|---|
 | Java | IntelliJ 自带的 Java |
-| 预览允许的数据库 | 无(不限制)。设置后,只运行连接到这些地址的报表 |
-| 预览禁止的数据库 | 无。设置后,连接到这些地址的报表不会预览,数据集的 Preview Results 也会被阻止 |
-| JDBC 驱动 jar | 无。若报表所在项目的 `WEB-INF/lib` 中有驱动,则使用它 |
-| (可选)Eclipse | 无 |
+| Preview allowed DBs | 无(不限制)。设置后,只运行连接到这些地址的报表 |
+| Preview blocked DBs | 无。设置后,连接到这些地址的报表不会预览,数据集的 Preview Results 也会被阻止 |
+| JDBC driver jars | 无。若报表所在项目的 `WEB-INF/lib` 中有驱动,则使用它 |
+| Eclipse (optional) | 无 |
 
 连接信息使用报表文件中写明的内容。与 Eclipse BIRT 设计器一样,JDBC 驱动从包含该报表的项目的 `WEB-INF/lib`
 (Web 项目的 Web App Libraries)中查找。**插件本身不包含任何数据库驱动。** 从 `WEB-INF/lib` 中按文件名挑选驱动

@@ -13,7 +13,7 @@ import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.openapi.vfs.VfsUtilCore;
 import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.ui.ComboboxWithBrowseButton;
+import com.intellij.openapi.ui.ComponentWithBrowseButton;
 import com.intellij.ui.SimpleListCellRenderer;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.components.JBTextField;
@@ -57,8 +57,7 @@ public final class BirtConfigurable implements Configurable {
                 setText(value == null ? "" : value.label());
             }
         });
-        ComboboxWithBrowseButton javaBox = new ComboboxWithBrowseButton(java);
-        javaBox.addActionListener(e -> chooseJavaFolder());
+        ComponentWithBrowseButton<ComboBox<JavaChoice>> javaBox = new ComponentWithBrowseButton<>(java, e -> chooseJavaFolder());
 
         allowHosts = new JBTextField();
         denyHosts = new JBTextField();
@@ -66,21 +65,21 @@ public final class BirtConfigurable implements Configurable {
         driverJars.addActionListener(e -> addDriverJars());
         eclipseExe = new TextFieldWithBrowseButton();
         eclipseExe.addActionListener(e -> choose(eclipseExe, new FileChooserDescriptor(true, false, false, false, false, false)
-                .withTitle("이클립스 실행 파일 (eclipse.exe)")));
+                .withTitle("Eclipse Executable (eclipse.exe)")));
 
         JPanel panel = FormBuilder.createFormBuilder()
                 .addLabeledComponent("Java:", javaBox)
-                .addComponentToRightColumn(hint("기본은 IntelliJ 내장 Java — 따로 설치할 필요 없음. 다른 Java로 돌려야 할 때만 목록이나 📁에서 선택"))
-                .addLabeledComponent("미리보기 허용 DB:", allowHosts)
-                .addComponentToRightColumn(hint("적으면 이 주소(호스트:포트)에 접속하는 리포트만 미리보기, 쉼표로 여러 개 — 예: 개발 DB devdb:8629"))
-                .addLabeledComponent("미리보기 차단 DB:", denyHosts)
-                .addComponentToRightColumn(hint("이 주소에 접속하는 리포트는 미리보기를 하지 않음 — 운영 DB 주소를 적어 두세요"))
-                .addComponentToRightColumn(hint("리포트 위쪽 폴더의 " + BirtCliRunner.PROJECT_CONFIG
-                        + " (preview.allowHosts / preview.denyHosts)도 함께 적용"))
-                .addLabeledComponent("JDBC 드라이버 jar:", driverJars)
-                .addComponentToRightColumn(hint("이클립스 Manage Drivers처럼 — 비우면 리포트 프로젝트의 WEB-INF/lib에서 찾음 (이클립스와 같음). 📁로 추가, 세미콜론 구분"))
-                .addLabeledComponent("(선택) 이클립스:", eclipseExe)
-                .addComponentToRightColumn(hint("화면 편집(끌어다 놓기)이 필요할 때만 — 지정하면 우클릭 메뉴에 '이클립스 BIRT 디자이너로 열기'가 생김"))
+                .addComponentToRightColumn(hint("Default: the Java bundled with IntelliJ — nothing to install. Pick another Java from the list or 📁 only if needed"))
+                .addLabeledComponent("Preview allowed DBs:", allowHosts)
+                .addComponentToRightColumn(hint("If set, only reports that connect to these addresses (host:port) are previewed. Comma-separated, e.g. a development DB devdb:8629"))
+                .addLabeledComponent("Preview blocked DBs:", denyHosts)
+                .addComponentToRightColumn(hint("Reports that connect to these addresses are not previewed — enter your production DB addresses here"))
+                .addComponentToRightColumn(hint("A " + BirtCliRunner.PROJECT_CONFIG
+                        + " file in a folder above the report (preview.allowHosts / preview.denyHosts) is applied as well"))
+                .addLabeledComponent("JDBC driver jars:", driverJars)
+                .addComponentToRightColumn(hint("Like Manage Drivers in Eclipse — if empty, drivers are looked up in the report project's WEB-INF/lib (as in Eclipse). Add with 📁, separated by semicolons"))
+                .addLabeledComponent("Eclipse (optional):", eclipseExe)
+                .addComponentToRightColumn(hint("Only to open reports in a separate Eclipse — adds 'Open in Eclipse BIRT Designer' to the context menu"))
                 .addComponentFillVertically(new JPanel(), 0)
                 .getPanel();
         reset();
@@ -97,7 +96,7 @@ public final class BirtConfigurable implements Configurable {
     /** IntelliJ 내장 Java + IntelliJ에 등록된 JDK들 (+ 지금 설정값이 목록에 없으면 그것도) */
     private void fillJava(String selectedHome) {
         java.removeAllItems();
-        java.addItem(new JavaChoice("IntelliJ 내장 Java (권장) — " + System.getProperty("java.version"), ""));
+        java.addItem(new JavaChoice("Java bundled with IntelliJ (recommended) — " + System.getProperty("java.version"), ""));
         for (Sdk sdk : ProjectJdkTable.getInstance().getAllJdks()) {
             String home = sdk.getHomePath();
             if (home != null && BirtCliRunner.javaExe(Paths.get(home)) != null) {
@@ -123,7 +122,7 @@ public final class BirtConfigurable implements Configurable {
     /** 드라이버 jar 고르기 (여러 개) — 이미 적힌 것 뒤에 덧붙임 */
     private void addDriverJars() {
         VirtualFile[] jars = FileChooser.chooseFiles(new FileChooserDescriptor(true, false, true, true, false, true)
-                .withExtensionFilter("jar").withTitle("JDBC 드라이버 jar"), null, null);
+                .withExtensionFilter("jar").withTitle("JDBC Driver Jars"), null, null);
         StringBuilder text = new StringBuilder(driverJars.getText().trim());
         for (VirtualFile jar : jars) {
             String path = FileUtil.toSystemDependentName(VfsUtilCore.getVirtualFileForJar(jar) != null
@@ -135,13 +134,13 @@ public final class BirtConfigurable implements Configurable {
 
     private void chooseJavaFolder() {
         VirtualFile dir = FileChooser.chooseFile(new FileChooserDescriptor(false, true, false, false, false, false)
-                .withTitle("Java 폴더 (bin\\java.exe가 있는 폴더)"), null, null);
+                .withTitle("Java Home (the folder containing bin\\java.exe)"), null, null);
         if (dir == null) {
             return;
         }
         String home = FileUtil.toSystemDependentName(dir.getPath());
         if (BirtCliRunner.javaExe(Paths.get(home)) == null) {
-            Messages.showErrorDialog("이 폴더에 bin\\java.exe가 없습니다: " + home, "Java 선택");
+            Messages.showErrorDialog("No bin\\java.exe in this folder: " + home, "Select Java");
             return;
         }
         select(home);

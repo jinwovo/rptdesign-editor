@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.intellij.execution.ExecutionException;
 import com.intellij.execution.configurations.GeneralCommandLine;
-import com.intellij.ide.BrowserUtil;
+import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.notification.NotificationGroupManager;
 import com.intellij.notification.NotificationType;
@@ -28,6 +28,7 @@ import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.awt.Desktop;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -46,6 +47,18 @@ public final class BirtActions {
     static void notify(@Nullable Project project, String title, String content, NotificationType type) {
         NotificationGroupManager.getInstance().getNotificationGroup("BIRT Tools")
                 .createNotification(title, content, type).notify(project);
+    }
+
+    /** 파일을 그 형식의 기본 프로그램으로 (PDF 뷰어·Word·브라우저…) — 프로그램을 띄우는 동안 화면이 멈추지 않게 작업 스레드에서 */
+    static void openWithDefaultApp(File file) {
+        ApplicationManager.getApplication().executeOnPooledThread(() -> {
+            try {
+                Desktop.getDesktop().open(file);
+            } catch (Exception e) {
+                LOG.warn("Could not open " + file, e);
+                notify(null, "BIRT Preview", "Could not open " + file.getName() + ": " + e.getMessage(), NotificationType.ERROR);
+            }
+        });
     }
 
     /** 저장 안 한 변경이 있으면 먼저 저장 (birt-cli는 디스크 파일을 읽음) */
@@ -89,14 +102,14 @@ public final class BirtActions {
                 return;
             }
             save(file);
-            new Task.Backgroundable(project, "BIRT 검사: " + file.getName(), false) {
+            new Task.Backgroundable(project, "BIRT Validate: " + file.getName(), false) {
                 @Override
                 public void run(@NotNull ProgressIndicator indicator) {
                     try {
                         BirtCliRunner.Result r = BirtCliRunner.run(file, List.of("validate", file.getPath()), 60);
                         report(project, file, r);
                     } catch (BirtCliRunner.SetupException ex) {
-                        BirtActions.notify(project, "BIRT 검사", ex.getMessage(), NotificationType.ERROR);
+                        BirtActions.notify(project, "BIRT Validate", ex.getMessage(), NotificationType.ERROR);
                     }
                 }
             }.queue();
@@ -104,17 +117,17 @@ public final class BirtActions {
 
         private static void report(Project project, VirtualFile file, BirtCliRunner.Result r) {
             if (r.json == null || !r.json.has("errors")) {
-                BirtActions.notify(project, "BIRT 검사 실패", r.error(), NotificationType.ERROR);
+                BirtActions.notify(project, "BIRT Validation Failed", r.error(), NotificationType.ERROR);
                 return;
             }
             JsonArray errors = r.json.getAsJsonArray("errors");
             JsonArray warnings = r.json.getAsJsonArray("warnings");
             String version = BirtValidateAnnotator.str(r.json, "version");
             StringBuilder sb = new StringBuilder();
-            sb.append("오류 ").append(errors.size()).append(" / 경고 ").append(warnings.size())
-                    .append(" / 파일 형식 ").append(version == null ? "?" : version);
+            sb.append("Errors: ").append(errors.size()).append(" / Warnings: ").append(warnings.size())
+                    .append(" / File format: ").append(version == null ? "?" : version);
             if (version != null && !BirtValidateAnnotator.EXPECTED_VERSION.equals(version)) {
-                sb.append(" (서버 BIRT 4.8은 ").append(BirtValidateAnnotator.EXPECTED_VERSION).append(")");
+                sb.append(" (BIRT 4.8 uses ").append(BirtValidateAnnotator.EXPECTED_VERSION).append(")");
             }
             int shown = 0;
             for (JsonElement el : errors) {
@@ -122,11 +135,11 @@ public final class BirtActions {
                     break;
                 }
                 JsonObject o = el.getAsJsonObject();
-                sb.append("<br>").append(o.get("line").getAsInt()).append("줄: ")
+                sb.append("<br>Line ").append(o.get("line").getAsInt()).append(": ")
                         .append(StringUtil.escapeXmlEntities(
                                 String.valueOf(BirtValidateAnnotator.str(o, "message"))));
             }
-            BirtActions.notify(project, "BIRT 검사: " + file.getName(), sb.toString(),
+            BirtActions.notify(project, "BIRT Validate: " + file.getName(), sb.toString(),
                     errors.isEmpty() ? NotificationType.INFORMATION : NotificationType.ERROR);
         }
     }
@@ -158,7 +171,7 @@ public final class BirtActions {
 
         /** 이 설치본의 BIRT 엔진이 만들 수 있는 형식 중 PDF·HTML 말고 (이클립스 Run > View Report 목록과 같음) */
         private void chooseFormat(Project project, VirtualFile file) {
-            new Task.Backgroundable(project, "BIRT 출력 형식 읽기", false) {
+            new Task.Backgroundable(project, "Reading BIRT output formats", false) {
                 private BirtCliRunner.Result result;
                 private String setupError;
 
@@ -174,7 +187,7 @@ public final class BirtActions {
                 @Override
                 public void onSuccess() {
                     if (setupError != null || !result.ok()) {
-                        BirtActions.notify(project, "BIRT 미리보기", setupError != null ? setupError : result.error(), NotificationType.ERROR);
+                        BirtActions.notify(project, "BIRT Preview", setupError != null ? setupError : result.error(), NotificationType.ERROR);
                         return;
                     }
                     Map<String, String> byLabel = new LinkedHashMap<>();
@@ -185,11 +198,11 @@ public final class BirtActions {
                         }
                     }
                     if (byLabel.isEmpty()) {
-                        BirtActions.notify(project, "BIRT 미리보기", "PDF·HTML 말고 만들 수 있는 형식이 없습니다", NotificationType.WARNING);
+                        BirtActions.notify(project, "BIRT Preview", "No output formats other than PDF and HTML are available", NotificationType.WARNING);
                         return;
                     }
                     JBPopupFactory.getInstance().createPopupChooserBuilder(new ArrayList<>(byLabel.keySet()))
-                            .setTitle("BIRT 미리보기 — 출력 형식")
+                            .setTitle("BIRT Preview — Output Format")
                             .setItemChosenCallback(label -> start(project, file, byLabel.get(label)))
                             .createPopup()
                             .showCenteredInCurrentWindow(project);
@@ -208,11 +221,11 @@ public final class BirtActions {
                 case "pptx":
                     return "PPTX (PowerPoint)";
                 case "odt":
-                    return "ODT (OpenDocument 문서)";
+                    return "ODT (OpenDocument Text)";
                 case "ods":
-                    return "ODS (OpenDocument 스프레드시트)";
+                    return "ODS (OpenDocument Spreadsheet)";
                 case "odp":
-                    return "ODP (OpenDocument 프레젠테이션)";
+                    return "ODP (OpenDocument Presentation)";
                 case "postscript":
                     return "PostScript";
                 default:
@@ -226,7 +239,7 @@ public final class BirtActions {
 
         private void start(Project project, VirtualFile file, String format) {
             // 1) 파라미터 목록 (백그라운드) → 2) 입력 창 (EDT) → 3) 실행 (백그라운드) → 4) 결과 열기
-            new Task.Backgroundable(project, "BIRT 파라미터 읽기: " + file.getName(), false) {
+            new Task.Backgroundable(project, "Reading BIRT parameters: " + file.getName(), false) {
                 private BirtCliRunner.Result result;
                 private String setupError;
 
@@ -242,11 +255,11 @@ public final class BirtActions {
                 @Override
                 public void onSuccess() {
                     if (setupError != null) {
-                        BirtActions.notify(project, "BIRT 미리보기", setupError, NotificationType.ERROR);
+                        BirtActions.notify(project, "BIRT Preview", setupError, NotificationType.ERROR);
                         return;
                     }
                     if (!result.ok()) {
-                        BirtActions.notify(project, "BIRT 미리보기 — 리포트를 열 수 없음", result.error(), NotificationType.ERROR);
+                        BirtActions.notify(project, "BIRT Preview — Cannot Open the Report", result.error(), NotificationType.ERROR);
                         return;
                     }
                     BirtParamDialog dialog = new BirtParamDialog(project, file.getPath(), file.getName(),
@@ -271,15 +284,15 @@ public final class BirtActions {
                 // 허용·차단 목록이 하나도 없으면 접속할 DB를 보여주고 확인 (운영 DB에 그냥 붙지 않게)
                 List<String> hosts = BirtCliRunner.dataSourceHosts(file);
                 if (!hosts.isEmpty() && Messages.showYesNoDialog(project,
-                        "이 리포트는 다음 DB에 접속합니다:\n  " + String.join("\n  ", hosts)
-                                + "\n\n계속할까요? (Settings > Tools > BIRT 4.8 또는 " + BirtCliRunner.PROJECT_CONFIG
-                                + "에 허용·차단 DB를 정해 두면 이 확인 없이 그 규칙대로 실행합니다)",
-                        "BIRT 미리보기 — DB 확인", Messages.getWarningIcon()) != Messages.YES) {
+                        "This report connects to the following database(s):\n  " + String.join("\n  ", hosts)
+                                + "\n\nContinue? (If allowed/blocked databases are set in Settings > Tools > BIRT 4.8 or " + BirtCliRunner.PROJECT_CONFIG
+                                + ", reports run by those rules without this question)",
+                        "BIRT Preview — Database Check", Messages.getWarningIcon()) != Messages.YES) {
                     return;
                 }
             }
             args.addAll(hostArgs);
-            new Task.Backgroundable(project, "BIRT 미리보기 (" + format.toUpperCase() + "): " + file.getName(), true) {
+            new Task.Backgroundable(project, "BIRT Preview (" + format.toUpperCase() + "): " + file.getName(), true) {
                 private BirtCliRunner.Result result;
                 private String setupError;
 
@@ -295,13 +308,13 @@ public final class BirtActions {
                 @Override
                 public void onSuccess() {
                     if (setupError != null) {
-                        BirtActions.notify(project, "BIRT 미리보기", setupError, NotificationType.ERROR);
+                        BirtActions.notify(project, "BIRT Preview", setupError, NotificationType.ERROR);
                     } else if (result.exitCode == 3) {
-                        BirtActions.notify(project, "BIRT 미리보기 — 실행 안 함", result.error(), NotificationType.WARNING);
+                        BirtActions.notify(project, "BIRT Preview — Not Run", result.error(), NotificationType.WARNING);
                     } else if (!result.ok()) {
                         String errors = result.json != null && result.json.has("errors")
                                 ? result.json.get("errors").toString() : result.error();
-                        BirtActions.notify(project, "BIRT 미리보기 실패", errors, NotificationType.ERROR);
+                        BirtActions.notify(project, "BIRT Preview Failed", errors, NotificationType.ERROR);
                     } else {
                         open(project, file, out, result.json.has("errors") ? result.json.getAsJsonArray("errors") : new JsonArray(), format);
                     }
@@ -316,25 +329,26 @@ public final class BirtActions {
             if ("html".equals(format)) {
                 // IDE 안 탭 (내장 브라우저). 이미지는 HTML 옆 폴더에서 상대 경로로 — 못 열면 기본 브라우저
                 try {
-                    HTMLEditorProvider.Companion.openEditor(project, "미리보기 " + file.getName(),
+                    // 탭 이름은 .html로 끝나게 — .rptdesign으로 끝나면 이 플러그인의 리포트 편집기가 붙으려 함
+                    HTMLEditorProvider.Companion.openEditor(project, out.getName(),
                             HTMLEditorProvider.Request.Companion.url(out.toURI().toString()));
                     inIde = true;
                 } catch (RuntimeException | LinkageError e) {
-                    LOG.info("IDE 안 HTML 탭을 열지 못해 브라우저로: " + e);
+                    LOG.info("Could not open the HTML preview in an IDE tab, opening the browser instead: " + e);
                 }
             }
             if (!inIde) {
-                BrowserUtil.browse(out);   // PDF 등: 그 형식의 기본 프로그램 (PDF 뷰어·Word·PowerPoint…)
+                openWithDefaultApp(out);   // PDF 등: 그 형식의 기본 프로그램 (PDF 뷰어·Word·PowerPoint…)
             }
             if (warnings.isEmpty()) {
-                BirtActions.notify(project, "BIRT 미리보기", file.getName() + " → " + out.getName() + size, NotificationType.INFORMATION);
+                BirtActions.notify(project, "BIRT Preview", file.getName() + " → " + out.getName() + size, NotificationType.INFORMATION);
             } else {
                 StringBuilder sb = new StringBuilder(file.getName() + " → " + out.getName() + size
-                        + "<br>리포트 실행 중 경고 " + warnings.size() + "건:");
+                        + "<br>" + warnings.size() + " warning(s) while running the report:");
                 for (int i = 0; i < Math.min(3, warnings.size()); i++) {
                     sb.append("<br>• ").append(StringUtil.escapeXmlEntities(StringUtil.trimMiddle(warnings.get(i).getAsString(), 300)));
                 }
-                BirtActions.notify(project, "BIRT 미리보기 (경고 있음)", sb.toString(), NotificationType.WARNING);
+                BirtActions.notify(project, "BIRT Preview (with Warnings)", sb.toString(), NotificationType.WARNING);
             }
         }
 
@@ -382,8 +396,8 @@ public final class BirtActions {
             }
             String exe = BirtSettings.getInstance().getState().eclipseExe;
             if (exe == null || exe.isEmpty() || !new File(exe).isFile()) {
-                BirtActions.notify(project, "이클립스 BIRT 디자이너",
-                        "Settings > Tools > BIRT 4.8에서 이클립스 실행 파일(eclipse.exe)을 지정하세요", NotificationType.WARNING);
+                BirtActions.notify(project, "Eclipse BIRT Designer",
+                        "Set the Eclipse executable (eclipse.exe) in Settings > Tools > BIRT 4.8", NotificationType.WARNING);
                 return;
             }
             save(file);
@@ -392,7 +406,7 @@ public final class BirtActions {
                         .withWorkDirectory(new File(exe).getParentFile())
                         .createProcess();
             } catch (ExecutionException ex) {
-                BirtActions.notify(project, "이클립스 BIRT 디자이너", "실행 실패: " + ex.getMessage(), NotificationType.ERROR);
+                BirtActions.notify(project, "Eclipse BIRT Designer", "Could not start: " + ex.getMessage(), NotificationType.ERROR);
             }
         }
     }

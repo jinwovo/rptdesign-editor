@@ -3,7 +3,6 @@ package io.github.intellijbirt.idea;
 import com.intellij.ide.ui.UISettings;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ModalityState;
-import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.fileEditor.FileDocumentManagerListener;
@@ -15,8 +14,8 @@ import com.intellij.openapi.fileEditor.impl.EditorTabTitleProvider;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.project.ProjectCloseHandler;
 import com.intellij.openapi.project.ProjectManager;
-import com.intellij.openapi.roots.ProjectFileIndex;
 import com.intellij.openapi.ui.Messages;
+import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -75,10 +74,10 @@ final class BirtSaving {
             names.append(names.length() == 0 ? "" : "\n").append(f == null ? "?" : f.getName());
         }
         String message = documents.size() == 1
-                ? "'" + names + "'이(가) 수정되었습니다. 변경 내용을 저장할까요?"
-                : "수정된 리포트가 있습니다. 변경 내용을 저장할까요?\n\n" + names;
-        int answer = Messages.showYesNoCancelDialog(project, message, "변경 내용 저장",
-                "저장", "저장 안 함", "취소", Messages.getQuestionIcon());
+                ? "'" + names + "' has been modified. Save changes?"
+                : "Some reports have been modified. Save changes?\n\n" + names;
+        int answer = Messages.showYesNoCancelDialog(project, message, "Save Changes",
+                "Save", "Don't Save", "Cancel", Messages.getQuestionIcon());
         if (answer == Messages.YES) {
             documents.forEach(d -> FileDocumentManager.getInstance().saveDocument(d));
         } else if (answer == Messages.NO) {
@@ -157,8 +156,9 @@ final class BirtSaving {
             List<Document> documents = new ArrayList<>();
             for (Document d : FileDocumentManager.getInstance().getUnsavedDocuments()) {
                 VirtualFile f = FileDocumentManager.getInstance().getFile(d);
+                // 열려 있거나 프로젝트 폴더 안의 리포트 (경로만 비교 — 읽기 잠금이 필요 없음)
                 if (f != null && BirtFileType.isReport(f) && (FileEditorManager.getInstance(project).isFileOpen(f)
-                        || ReadAction.compute(() -> ProjectFileIndex.getInstance(project).isInContent(f)))) {
+                        || (project.getBasePath() != null && FileUtil.isAncestor(project.getBasePath(), f.getPath(), false)))) {
                     documents.add(d);
                 }
             }

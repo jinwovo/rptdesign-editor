@@ -16,7 +16,7 @@ no Eclipse, no separate Java, no BIRT runtime (it runs on the Java bundled with 
 | Saving | Eclipse-style: only on Ctrl+S (no auto-save). Unsaved tabs are marked with `*`; closing asks whether to save |
 | Shortcuts | Ctrl+Z · Y · C · X · V · A · S inside the designer |
 | Structure view & highlighting | Data sources (connection URL only), data sets, parameters, body; SQL and JavaScript highlighting |
-| Validation & preview | Saved files are validated with the BIRT 4.8 engine (errors shown on their lines). Right-click > BIRT preview as PDF, HTML, or other formats (DOC, DOCX, PPT, PPTX, ODT, ODS, PostScript) — the same formats as Eclipse's Run > View Report |
+| Validation & preview | Saved files are validated with the BIRT 4.8 engine (errors shown on their lines). Right-click > BIRT Preview as PDF, HTML or another format (DOC, DOCX, PPT, PPTX, ODT, ODS, PostScript) — the same formats as Eclipse's Run > View Report |
 
 The in-editor Preview tab of the BIRT 4.8 designer was disabled by BIRT itself (Bugzilla 421879), so this plugin does not have it either.
 Use the preview menu above instead.
@@ -42,10 +42,10 @@ Windows, IntelliJ IDEA 2025.1 or later (verified against 2025.1, 2026.1 and 2026
 | Setting | Default |
 |---|---|
 | Java | Java bundled with IntelliJ |
-| Preview allow-list (DB) | Empty (no restriction). If set, only reports connecting to these addresses are run |
-| Preview deny-list (DB) | Empty. Reports connecting to these addresses are not previewed, and data set Preview Results is blocked |
+| Preview allowed DBs | Empty (no restriction). If set, only reports connecting to these addresses are run |
+| Preview blocked DBs | Empty. Reports connecting to these addresses are not previewed, and data set Preview Results is blocked |
 | JDBC driver jars | Empty. Drivers in the report project's `WEB-INF/lib` are used |
-| (Optional) Eclipse | Empty |
+| Eclipse (optional) | Empty |
 
 Connection settings come from the report file. As in the Eclipse BIRT designer, JDBC drivers are taken from `WEB-INF/lib` of the project
 containing the report (the Web App Libraries of a web project). **The plugin does not include any database drivers.** Drivers are picked

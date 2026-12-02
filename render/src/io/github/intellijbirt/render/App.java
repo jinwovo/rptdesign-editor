@@ -318,7 +318,7 @@ public class App implements IApplication {
                 listBundles(c[1]);
                 OUT.println("@@ ok\tbundles");
             } else {
-                OUT.println("@@ error\t" + id + "\t알 수 없는 명령: " + c[0]);
+                OUT.println("@@ error\t" + id + "\tUnknown command: " + c[0]);
             }
         } catch (Throwable t) {
             t.printStackTrace();

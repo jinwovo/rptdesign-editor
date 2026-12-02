@@ -1,9 +1,7 @@
 package io.github.intellijbirt.idea;
 
-import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ModalityState;
-import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.event.DocumentEvent;
 import com.intellij.openapi.editor.event.DocumentListener;
@@ -90,10 +88,10 @@ final class BirtLayoutPreviewEditor extends UserDataHolderBase implements FileEd
         status.setForeground(UIUtil.getContextHelpForeground());
         JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, JBUI.scale(8), JBUI.scale(2)));
         bar.add(status);
-        bar.add(new ActionLink("다시 그리기", (ActionListener) e -> render()));
-        bar.add(new ActionLink("이미지 열기", (ActionListener) e -> {
+        bar.add(new ActionLink("Redraw", (ActionListener) e -> render()));
+        bar.add(new ActionLink("Open Image", (ActionListener) e -> {
             if (out.isFile()) {
-                BrowserUtil.browse(out);
+                BirtActions.openWithDefaultApp(out);
             }
         }));
         panel.add(bar, BorderLayout.NORTH);
@@ -137,7 +135,7 @@ final class BirtLayoutPreviewEditor extends UserDataHolderBase implements FileEd
         }
         int viewport = (int) Math.round(scroll.getViewport().getWidth() * JBUIScale.sysScale(panel));
         if (canvas.image == null) {
-            setStatus(page.title + " 그리는 중… (처음 한 번은 설계 화면 서버를 띄우느라 몇 초 걸림)");
+            setStatus(page.title + " — drawing… (the first time takes a few seconds to start the designer server)");
         }
         ApplicationManager.getApplication().executeOnPooledThread(() -> {
             try {
@@ -157,7 +155,7 @@ final class BirtLayoutPreviewEditor extends UserDataHolderBase implements FileEd
         try {
             // 편집기의 내용(저장 전 포함)을 임시 파일로 — 이미지 등 상대 경로는 원래 리포트 경로 기준
             File content = new File(file.getPath());
-            String text = document == null ? null : ReadAction.compute(document::getText);
+            String text = document == null ? null : document.getImmutableCharSequence().toString();   // 어느 스레드에서나 읽을 수 있는 사본
             if (text != null) {
                 FileUtil.createParentDirs(source);
                 Files.write(source.toPath(), text.getBytes(StandardCharsets.UTF_8));
@@ -168,10 +166,10 @@ final class BirtLayoutPreviewEditor extends UserDataHolderBase implements FileEd
                     .render(new File(file.getPath()), content, out, Math.max(400, viewport), page == Page.MASTER)
                     .get();
             image = ImageIO.read(r.png);
-            message = page.title + " — 이클립스 BIRT 디자이너 4.8과 같은 화면 · 고치면 바로 다시 그림 (" + r.millis + "ms)";
+            message = page.title + " — same view as the Eclipse BIRT 4.8 designer · redrawn as you edit (" + r.millis + "ms)";
         } catch (Exception e) {
             Throwable c = e.getCause() != null ? e.getCause() : e;
-            message = page.title + "을 그리지 못했습니다: " + c.getMessage();
+            message = page.title + " could not be drawn: " + c.getMessage();
         }
         BufferedImage shown = image;
         String text = message;

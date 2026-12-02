@@ -70,8 +70,8 @@ public final class BirtStructureViewProvider implements StructureViewBuilderProv
 
     /** 최상위 묶음: 태그 → 표시 이름 */
     private static final Map<String, String> SECTIONS = Map.of(
-            "data-sources", "데이터 소스", "data-sets", "데이터셋", "parameters", "파라미터",
-            "body", "본문", "page-setup", "마스터 페이지", "styles", "스타일");
+            "data-sources", "Data Sources", "data-sets", "Data Sets", "parameters", "Parameters",
+            "body", "Body", "page-setup", "Master Pages", "styles", "Styles");
 
     /** 구조 보기 노드 = XML 태그 하나 (누르면 그 태그로 이동) */
     static final class Node implements StructureViewTreeElement, ItemPresentation {
@@ -174,28 +174,28 @@ public final class BirtStructureViewProvider implements StructureViewBuilderProv
                     return name + "  ← " + StringUtil.notNullize(prop(tag, "dataSource"), "?");
                 case "scalar-parameter":
                     return name + "  (" + StringUtil.notNullize(prop(tag, "dataType"), "string")
-                            + ("true".equals(prop(tag, "isRequired")) ? ", 필수" : "") + ")";
+                            + ("true".equals(prop(tag, "isRequired")) ? ", required" : "") + ")";
                 case "parameter-group":
-                    return "그룹 " + name;
+                    return "Group " + name;
                 case "method":
-                    return "스크립트 " + name;
+                    return "Script " + name;
                 case "xml-property":
                     return "SQL  " + snippet(tag.getValue().getTrimmedText());
                 case "label":
-                    return "라벨 \"" + snippet(textProp(tag, "text")) + "\"";
+                    return "Label \"" + snippet(textProp(tag, "text")) + "\"";
                 case "text":
-                    return "텍스트 \"" + snippet(textProp(tag, "content")) + "\"";
+                    return "Text \"" + snippet(textProp(tag, "content")) + "\"";
                 case "data":
-                    return "데이터 [" + StringUtil.notNullize(prop(tag, "resultSetColumn"), "?") + "]";
+                    return "Data [" + StringUtil.notNullize(prop(tag, "resultSetColumn"), "?") + "]";
                 case "table":
                 case "list":
                     return t + (name == null ? "" : " " + name) + "  ← " + StringUtil.notNullize(prop(tag, "dataSet"), "-");
                 case "image":
-                    return "이미지 " + StringUtil.notNullize(prop(tag, "uri"), StringUtil.notNullize(prop(tag, "resource"), ""));
+                    return "Image " + StringUtil.notNullize(prop(tag, "uri"), StringUtil.notNullize(prop(tag, "resource"), ""));
                 case "cell":
-                    return "셀";
+                    return "Cell";
                 case "row":
-                    return "행";
+                    return "Row";
                 case "simple-master-page":
                 case "style":
                     return name;

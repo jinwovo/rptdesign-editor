@@ -31,7 +31,7 @@ val eclipsePlugins = findProperty("eclipsePlugins") as String?
     ?: error("이클립스 plugins 폴더가 없습니다 — local.properties에 eclipsePlugins=... (local.properties.example 참고)")
 val edition = (findProperty("edition") as String?) ?: "full"
 require(edition == "full" || edition == "lite") { "edition은 full 또는 lite: $edition" }
-val pluginVersion = "0.13.2"
+val pluginVersion = "0.13.3"
 val bundleLists = listOf("bundles.txt") + if (edition == "full") listOf("bundles-full.txt") else emptyList()
 val bundleLines = bundleLists.flatMap { rootProject.file("render/$it").readLines(Charsets.UTF_8) }
 val designerBundles = bundleLines.filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split(",")[2] }
@@ -121,7 +121,16 @@ intellijPlatform {
         id = "io.github.jinwovo.rptdesign"
         name = "Rptdesign Editor"
         version = if (edition == "full") pluginVersion else "$pluginVersion-lite"
-        changeNotes = "First release on JetBrains Marketplace. Renamed from \"Report Designer for BIRT\" to \"Rptdesign Editor\"; English plugin description and action names; plugin icon. The plugin ID changed to io.github.jinwovo.rptdesign: if you installed 0.13.0 or 0.13.1 from GitHub, uninstall it first."
+        changeNotes = """
+            Fixes and English UI.
+            <ul>
+              <li>Fixed a UI freeze while the designer starts when a report is opened for the first time</li>
+              <li>Fixed the HTML preview tab, which opened with the report editor tabs and an error</li>
+              <li>All dialogs, notifications and settings are now in English</li>
+              <li>No longer uses IntelliJ APIs that are deprecated or scheduled for removal</li>
+            </ul>
+            If you installed 0.13.0 or 0.13.1 from GitHub, uninstall it first: the plugin ID changed to io.github.jinwovo.rptdesign in 0.13.2.
+        """.trimIndent()
         ideaVersion {
             sinceBuild = "251"
             untilBuild = provider { null }

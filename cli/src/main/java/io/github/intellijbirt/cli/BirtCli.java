@@ -104,7 +104,7 @@ public final class BirtCli {
         int code;
         try {
             if (args.length > 0 && "design".equals(args[0])) {
-                throw new UsageException("설계 화면 서버에서는 design을 하지 않습니다");
+                throw new UsageException("design is not available in the designer server");
             }
             code = run(args, out);
         } catch (UsageException e) {
@@ -123,12 +123,12 @@ public final class BirtCli {
             return formats(out);
         }
         if (args.length < 2) {
-            throw new UsageException("사용법: validate|params|render|design <rptdesign> [옵션]");
+            throw new UsageException("Usage: validate|params|render|design <rptdesign> [options]");
         }
         String cmd = args[0];
         File design = new File(args[1]).getAbsoluteFile();
         if (!design.isFile()) {
-            throw new UsageException("파일이 없습니다: " + design);
+            throw new UsageException("File not found: " + design);
         }
         if ("validate".equals(cmd)) {
             return validate(design, out);
@@ -139,7 +139,7 @@ public final class BirtCli {
         } else if ("design".equals(cmd)) {
             return design(design, args, out);
         }
-        throw new UsageException("알 수 없는 명령: " + cmd);
+        throw new UsageException("Unknown command: " + cmd);
     }
 
     // ---------------------------------------------------------------- design
@@ -160,11 +160,11 @@ public final class BirtCli {
             } else if ("--master".equals(args[i])) {
                 master = true;
             } else {
-                throw new UsageException("알 수 없는 옵션: " + args[i]);
+                throw new UsageException("Unknown option: " + args[i]);
             }
         }
         if (output == null) {
-            throw new UsageException("--out <html 파일>이 필요합니다");
+            throw new UsageException("--out <html file> is required");
         }
         long start = System.currentTimeMillis();
         SessionHandle session = newSession();
@@ -174,7 +174,7 @@ public final class BirtCli {
                 String html = DesignHtml.render(handle, base, master);
                 File dir = output.getParentFile();
                 if (dir != null && !dir.isDirectory() && !dir.mkdirs()) {
-                    throw new UsageException("출력 폴더를 만들 수 없습니다: " + dir);
+                    throw new UsageException("Cannot create the output folder: " + dir);
                 }
                 Files.write(output.toPath(), html.getBytes(StandardCharsets.UTF_8));
             } finally {
@@ -306,14 +306,14 @@ public final class BirtCli {
             } else if ("--layout".equals(a)) {
                 layout = true;
             } else {
-                throw new UsageException("알 수 없는 옵션: " + a);
+                throw new UsageException("Unknown option: " + a);
             }
         }
         if (!format.matches("[a-z]+")) {
-            throw new UsageException("--format은 pdf·html·docx 같은 형식 이름 (formats로 목록)");
+            throw new UsageException("--format takes a format name such as pdf, html or docx (list them with formats)");
         }
         if (output == null) {
-            throw new UsageException("--out이 필요합니다");
+            throw new UsageException("--out is required");
         }
         // DB 보호: 리포트 파일에 적힌 접속 주소를 그대로 보고 판단 (BIRT로 열기 전 — 접속 자체를 안 함)
         //   --layout은 데이터셋을 떼고 그려서 DB에 접속하지 않음 → 검사 안 함
@@ -361,13 +361,13 @@ public final class BirtCli {
             try {
                 for (Map.Entry<String, String> e : values.entrySet()) {
                     if (!types.containsKey(e.getKey())) {
-                        throw new UsageException("리포트에 없는 파라미터: " + e.getKey());
+                        throw new UsageException("Parameter not in the report: " + e.getKey());
                     }
                     task.setParameterValue(e.getKey(), convert(e.getValue(), types.get(e.getKey())));
                 }
                 File dir = output.getParentFile();
                 if (dir != null && !dir.isDirectory() && !dir.mkdirs()) {
-                    throw new UsageException("출력 폴더를 만들 수 없습니다: " + dir);
+                    throw new UsageException("Cannot create the output folder: " + dir);
                 }
                 task.setRenderOption(renderOption(format, output));
                 task.run();
@@ -413,7 +413,7 @@ public final class BirtCli {
             String host = url.lastIndexOf('@') >= 0 ? url.substring(url.lastIndexOf('@') + 1) : url;
             for (String d : deny) {
                 if (url.contains(d)) {
-                    return "차단 목록의 DB(" + d + ")에 접속하는 리포트라 미리보기를 하지 않습니다";
+                    return "Not previewed: the report connects to a blocked database (" + d + ")";
                 }
             }
             if (!allow.isEmpty()) {
@@ -422,7 +422,7 @@ public final class BirtCli {
                     ok |= url.contains(a);
                 }
                 if (!ok) {
-                    return "허용 목록에 없는 DB(" + host + ")에 접속하는 리포트라 미리보기를 하지 않습니다";
+                    return "Not previewed: the report connects to a database that is not in the allowed list (" + host + ")";
                 }
             }
         }
