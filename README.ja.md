@@ -25,8 +25,8 @@ BIRT 4.8 デザイナーのエディター内 Preview タブは BIRT 自身が�
 
 | エディション | ファイル | サイズ | データソース | 出力形式 |
 |---|---|---|---|---|
-| フル | `intellij-birt-<バージョン>.zip` | 約 145 MB | 公式デザイナーと同じ — JDBC、Flat File(CSV)、Excel、XML、Web Services、MongoDB、Hive、POJO、スクリプト、サンプル DB(Classic Models) | PDF、HTML、DOC、DOCX、PPT、PPTX、ODT、ODS、PostScript |
-| ライト | `intellij-birt-lite-<バージョン>.zip` | 約 123 MB | JDBC、POJO、スクリプト | DOCX 以外は同じ |
+| フル | `rptdesign-editor-<バージョン>.zip` | 約 145 MB | 公式デザイナーと同じ — JDBC、Flat File(CSV)、Excel、XML、Web Services、MongoDB、Hive、POJO、スクリプト、サンプル DB(Classic Models) | PDF、HTML、DOC、DOCX、PPT、PPTX、ODT、ODS、PostScript |
+| ライト | `rptdesign-editor-lite-<バージョン>.zip` | 約 123 MB | JDBC、POJO、スクリプト | DOCX 以外は同じ |
 
 エディター、ツールウィンドウ、検証、保存は両エディションで同じです。どちらか一方だけをインストールしてください(プラグイン ID が同じなので、
 もう一方をインストールすると置き換わります)。フル専用のデータソースを使うレポートをライト版で開くと、検証でそのデータソースが
@@ -108,7 +108,7 @@ gradlew :intellij:buildPlugin -Pedition=lite     (ライト)
 gradlew :intellij:verifyPlugin                   (互換性チェック: 2025.1、2026.1、インストール済み IDE)
 ```
 
-出力: `intellij/build/distributions/intellij-birt-<バージョン>.zip`、`intellij-birt-lite-<バージョン>.zip`
+出力: `intellij/build/distributions/rptdesign-editor-<バージョン>.zip`、`rptdesign-editor-lite-<バージョン>.zip`
 
 ## ライセンス
 

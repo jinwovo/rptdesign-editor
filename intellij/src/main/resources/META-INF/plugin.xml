@@ -1,5 +1,5 @@
 <idea-plugin>
-    <id>io.github.intellijbirt</id>
+    <id>io.github.jinwovo.rptdesign</id>
     <name>Rptdesign Editor</name>
     <vendor url="https://github.com/jinwovo/intelliJ-birt">jinwovo</vendor>
     <description><![CDATA[

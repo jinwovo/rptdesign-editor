@@ -24,8 +24,8 @@ BIRT 4.8 设计器编辑器内的 Preview 标签页已被 BIRT 自身禁用(Bugz
 
 | 版本 | 文件 | 大小 | 数据源 | 输出格式 |
 |---|---|---|---|---|
-| 完整版 | `intellij-birt-<版本号>.zip` | 约 145 MB | 与官方设计器相同 — JDBC、Flat File(CSV)、Excel、XML、Web Services、MongoDB、Hive、POJO、脚本、示例数据库(Classic Models) | PDF、HTML、DOC、DOCX、PPT、PPTX、ODT、ODS、PostScript |
-| 精简版 | `intellij-birt-lite-<版本号>.zip` | 约 123 MB | JDBC、POJO、脚本 | 除 DOCX 外相同 |
+| 完整版 | `rptdesign-editor-<版本号>.zip` | 约 145 MB | 与官方设计器相同 — JDBC、Flat File(CSV)、Excel、XML、Web Services、MongoDB、Hive、POJO、脚本、示例数据库(Classic Models) | PDF、HTML、DOC、DOCX、PPT、PPTX、ODT、ODS、PostScript |
+| 精简版 | `rptdesign-editor-lite-<版本号>.zip` | 约 123 MB | JDBC、POJO、脚本 | 除 DOCX 外相同 |
 
 两个版本的编辑器、工具窗口、校验和保存功能完全相同。请只安装其中一个(两者插件 ID 相同,安装另一个会将其替换)。
 用精简版打开使用了完整版专有数据源的报表时,校验会将该数据源报告为 "invalid manifest" 错误,且无法预览。
@@ -103,7 +103,7 @@ gradlew :intellij:buildPlugin -Pedition=lite     (精简版)
 gradlew :intellij:verifyPlugin                   (兼容性检查:2025.1、2026.1、已安装的 IDE)
 ```
 
-输出:`intellij/build/distributions/intellij-birt-<版本号>.zip`、`intellij-birt-lite-<版本号>.zip`
+输出:`intellij/build/distributions/rptdesign-editor-<版本号>.zip`、`rptdesign-editor-lite-<版本号>.zip`
 
 ## 许可证
 

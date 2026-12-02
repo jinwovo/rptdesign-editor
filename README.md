@@ -25,8 +25,8 @@ Use the preview menu above instead.
 
 | Edition | File | Size | Data sources | Output formats |
 |---|---|---|---|---|
-| Full | `intellij-birt-<version>.zip` | ~145 MB | Same as the official designer — JDBC, Flat File (CSV), Excel, XML, Web Services, MongoDB, Hive, POJO, Scripted, Sample DB (Classic Models) | PDF, HTML, DOC, DOCX, PPT, PPTX, ODT, ODS, PostScript |
-| Lite | `intellij-birt-lite-<version>.zip` | ~123 MB | JDBC, POJO, Scripted | Same, except DOCX |
+| Full | `rptdesign-editor-<version>.zip` | ~145 MB | Same as the official designer — JDBC, Flat File (CSV), Excel, XML, Web Services, MongoDB, Hive, POJO, Scripted, Sample DB (Classic Models) | PDF, HTML, DOC, DOCX, PPT, PPTX, ODT, ODS, PostScript |
+| Lite | `rptdesign-editor-lite-<version>.zip` | ~123 MB | JDBC, POJO, Scripted | Same, except DOCX |
 
 Editors, tool windows, validation and saving are identical in both editions. Install only one of them (they share the plugin ID, so
 installing the other one replaces it). If you open a report that uses a full-only data source with the Lite edition, validation reports
@@ -108,7 +108,7 @@ gradlew :intellij:buildPlugin -Pedition=lite     (Lite)
 gradlew :intellij:verifyPlugin                   (compatibility check: 2025.1, 2026.1, installed IDE)
 ```
 
-Output: `intellij/build/distributions/intellij-birt-<version>.zip`, `intellij-birt-lite-<version>.zip`
+Output: `intellij/build/distributions/rptdesign-editor-<version>.zip`, `rptdesign-editor-lite-<version>.zip`
 
 ## License
 

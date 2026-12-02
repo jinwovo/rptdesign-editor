@@ -51,7 +51,7 @@ tasks.prepareSandbox {
     from(eclipsePlugins) {
         include(designerBundles.flatMap { listOf(it, "$it/**") })
         exclude("*/drivers/*.jar")   // 이클립스에 넣어 둔 JDBC 드라이버(상용 라이선스일 수 있음)는 배포본에 넣지 않음
-        into("intellij-birt/designer/plugins")
+        into("rptdesign-editor/designer/plugins")
     }
     // 폴더로 설치해야 하는 번들(Eclipse-BundleShape: dir)이 이클립스에 jar로 있으면 풀어서 — JDBC 번들의 drivers 폴더에
     // 드라이버 jar를 넣음 (이클립스 Manage Drivers와 같은 자리, BirtDesignerServer.installDrivers)
@@ -59,31 +59,31 @@ tasks.prepareSandbox {
         .forEach { bundle ->
             from(zipTree("$eclipsePlugins/$bundle.jar")) {
                 exclude("drivers/*.jar")
-                into("intellij-birt/designer/plugins/$bundle")
+                into("rptdesign-editor/designer/plugins/$bundle")
             }
         }
     from(project(":render").tasks.named("jar")) {
-        into("intellij-birt/designer/plugins")
+        into("rptdesign-editor/designer/plugins")
     }
     from(designerBundleList) {
-        into("intellij-birt/designer")
+        into("rptdesign-editor/designer")
     }
     from(rootProject.file("render")) {
         include("java-modern.profile")
-        into("intellij-birt/designer")
+        into("rptdesign-editor/designer")
     }
     // 라이선스 고지 — 이 저장소 코드(MIT), 들어 있는 이클립스·제3자 번들 목록과 라이선스, EPL 원문
     from(rootProject.files("LICENSE", "THIRD-PARTY-NOTICES.md")) {
-        into("intellij-birt")
+        into("rptdesign-editor")
     }
     from(rootProject.file("licenses")) {
-        into("intellij-birt/licenses")
+        into("rptdesign-editor/licenses")
     }
 }
 
-// 배포 zip: intellij-birt-<버전>.zip (풀판) / intellij-birt-lite-<버전>.zip (경량판)
+// 배포 zip: rptdesign-editor-<버전>.zip (풀판) / rptdesign-editor-lite-<버전>.zip (경량판)
 tasks.buildPlugin {
-    archiveFileName.set(if (edition == "full") "intellij-birt-$pluginVersion.zip" else "intellij-birt-lite-$pluginVersion.zip")
+    archiveFileName.set(if (edition == "full") "rptdesign-editor-$pluginVersion.zip" else "rptdesign-editor-lite-$pluginVersion.zip")
 }
 
 // Marketplace에는 풀판만 — 경량판은 플러그인 ID가 같아서 함께 올리면 사용자는 버전이 높은 쪽 하나만 받게 됨
@@ -107,7 +107,7 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 intellijPlatform {
-    projectName = "intellij-birt"   // 배포 zip·설치 폴더 이름
+    projectName = "rptdesign-editor"   // 배포 zip·설치 폴더 이름
     pluginVerification {
         ides {
             create(IntelliJPlatformType.IntellijIdeaUltimate, platformVersion)
@@ -118,10 +118,10 @@ intellijPlatform {
         }
     }
     pluginConfiguration {
-        id = "io.github.intellijbirt"
+        id = "io.github.jinwovo.rptdesign"
         name = "Rptdesign Editor"
         version = if (edition == "full") pluginVersion else "$pluginVersion-lite"
-        changeNotes = "First release on JetBrains Marketplace. Renamed from \"Report Designer for BIRT\" to \"Rptdesign Editor\"; English plugin description and action names; plugin icon."
+        changeNotes = "First release on JetBrains Marketplace. Renamed from \"Report Designer for BIRT\" to \"Rptdesign Editor\"; English plugin description and action names; plugin icon. The plugin ID changed to io.github.jinwovo.rptdesign: if you installed 0.13.0 or 0.13.1 from GitHub, uninstall it first."
         ideaVersion {
             sinceBuild = "251"
             untilBuild = provider { null }

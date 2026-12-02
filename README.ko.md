@@ -21,8 +21,8 @@ BIRT 4.8 디자이너의 편집기 안 Preview 탭은 BIRT가 스스로 꺼 두�
 
 | 판 | 파일 | 크기 | 데이터 소스 | 출력 형식 |
 |---|---|---|---|---|
-| 풀판 | `intellij-birt-<버전>.zip` | 약 145MB | 공식 디자이너와 같음 — JDBC, Flat File(CSV), Excel, XML, Web Services, MongoDB, Hive, POJO, 스크립트, 샘플 DB(Classic Models) | PDF·HTML·DOC·DOCX·PPT·PPTX·ODT·ODS·PostScript |
-| 경량판 | `intellij-birt-lite-<버전>.zip` | 약 123MB | JDBC, POJO, 스크립트 | DOCX 빼고 같음 |
+| 풀판 | `rptdesign-editor-<버전>.zip` | 약 145MB | 공식 디자이너와 같음 — JDBC, Flat File(CSV), Excel, XML, Web Services, MongoDB, Hive, POJO, 스크립트, 샘플 DB(Classic Models) | PDF·HTML·DOC·DOCX·PPT·PPTX·ODT·ODS·PostScript |
+| 경량판 | `rptdesign-editor-lite-<버전>.zip` | 약 123MB | JDBC, POJO, 스크립트 | DOCX 빼고 같음 |
 
 편집기·도구 창·검사·저장은 두 판이 같다. 둘 중 하나만 설치한다 (플러그인 id가 같아서 바꿔 설치하면 덮어씀).
 경량판에서 풀판 전용 데이터 소스를 쓰는 리포트를 열면 그 데이터 소스는 검사에서 "invalid manifest" 오류로 나오고 미리보기가 안 된다.
@@ -97,7 +97,7 @@ gradlew :intellij:buildPlugin -Pedition=lite     (경량판)
 gradlew :intellij:verifyPlugin                   (2025.1·2026.1·설치본 호환 검사)
 ```
 
-결과: `intellij/build/distributions/intellij-birt-<버전>.zip`, `intellij-birt-lite-<버전>.zip`
+결과: `intellij/build/distributions/rptdesign-editor-<버전>.zip`, `rptdesign-editor-lite-<버전>.zip`
 
 ## 라이선스
 

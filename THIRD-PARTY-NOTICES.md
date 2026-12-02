@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-The release zips of intelliJ-birt (`intellij-birt-<version>.zip`, `intellij-birt-lite-<version>.zip`) contain, in the
+The release zips of intelliJ-birt (`rptdesign-editor-<version>.zip`, `rptdesign-editor-lite-<version>.zip`) contain, in the
 `designer/plugins/` folder, **unmodified** OSGi bundles taken from an Eclipse Neon.3 installation with the Eclipse BIRT 4.8
 designer (BIRT build v201806261756). They are redistributed under their own licenses, not under the MIT License of this repository.
 
