@@ -31,7 +31,7 @@ val eclipsePlugins = findProperty("eclipsePlugins") as String?
     ?: error("이클립스 plugins 폴더가 없습니다 — local.properties에 eclipsePlugins=... (local.properties.example 참고)")
 val edition = (findProperty("edition") as String?) ?: "full"
 require(edition == "full" || edition == "lite") { "edition은 full 또는 lite: $edition" }
-val pluginVersion = "0.13.3"
+val pluginVersion = "0.13.4"
 val bundleLists = listOf("bundles.txt") + if (edition == "full") listOf("bundles-full.txt") else emptyList()
 val bundleLines = bundleLists.flatMap { rootProject.file("render/$it").readLines(Charsets.UTF_8) }
 val designerBundles = bundleLines.filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split(",")[2] }
@@ -122,7 +122,13 @@ intellijPlatform {
         name = "Rptdesign Editor"
         version = if (edition == "full") pluginVersion else "$pluginVersion-lite"
         changeNotes = """
-            Fixes and English UI.
+            Fixes for the designer tool windows and older reports.
+            <ul>
+              <li>BIRT Property Editor and Data Explorer show their content the first time they are opened (they were blank until reopened)</li>
+              <li>BIRT Property Editor follows the element selected in the report you click, also when several reports are open</li>
+              <li>Reports made with an older BIRT version open without the backward-compatibility confirmation dialog; the same message is shown as a notification</li>
+            </ul>
+            0.13.3:
             <ul>
               <li>Fixed a UI freeze while the designer starts when a report is opened for the first time</li>
               <li>Fixed the HTML preview tab, which opened with the report editor tabs and an error</li>

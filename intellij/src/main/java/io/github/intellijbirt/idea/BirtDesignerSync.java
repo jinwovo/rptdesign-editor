@@ -1,5 +1,6 @@
 package io.github.intellijbirt.idea;
 
+import com.intellij.notification.NotificationType;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ModalityState;
@@ -118,7 +119,7 @@ final class BirtDesignerSync implements Disposable {
         changedHere = false;
     }
 
-    /** 서버 알림 (서버 출력 스레드) — changed 키 파일 / save 키 */
+    /** 서버 알림 (서버 출력 스레드) — changed 키 파일 / save 키 / notice 키 문구 */
     private void onEvent(String[] e) {
         if (disposed || e.length < 2 || !key.equals(e[1])) {
             return;
@@ -138,6 +139,9 @@ final class BirtDesignerSync implements Disposable {
                     FileDocumentManager.getInstance().saveDocument(document);
                 }
             }, ModalityState.nonModal());
+        } else if ("notice".equals(e[0]) && e.length >= 3) {
+            // 예전 BIRT로 만든 리포트 — 이클립스는 확인 창으로 묻지만 여기서는 열고 알림으로 (서버가 OK를 누름)
+            BirtActions.notify(project, file.getName(), e[2], NotificationType.WARNING);
         }
     }
 

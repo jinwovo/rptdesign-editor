@@ -102,7 +102,10 @@ final class BirtEmbeddedEditor extends UserDataHolderBase implements FileEditor 
         host.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
-                if (OWNER.get(key) == BirtEmbeddedEditor.this) {
+                // 서버에서 편집기가 열린 뒤에만 — 여는 중의 크기는 붙일 때(attachNow) 맞춤
+                CompletableFuture<Void> opening = OPENING.get(key);
+                if (OWNER.get(key) == BirtEmbeddedEditor.this && opening != null && opening.isDone()
+                        && !opening.isCompletedExceptionally()) {
                     send("resize", key, String.valueOf(deviceWidth()), String.valueOf(deviceHeight()));
                 }
             }
@@ -168,8 +171,6 @@ final class BirtEmbeddedEditor extends UserDataHolderBase implements FileEditor 
             return;
         }
         long hwnd = Native.getComponentID(host);
-        int w = deviceWidth();
-        int h = deviceHeight();
         OWNER.put(key, this);
         boolean first = OPENED.add(key);
         boolean again = PENDING_RELOAD.remove(key) || reload;
@@ -218,7 +219,8 @@ final class BirtEmbeddedEditor extends UserDataHolderBase implements FileEditor 
                     openOnServer(server);
                     server.send("attach", key, String.valueOf(hwnd), page).get(30, TimeUnit.SECONDS);
                 }
-                server.send("resize", key, String.valueOf(w), String.valueOf(h)).get(30, TimeUnit.SECONDS);
+                // 여는 동안 탭 크기가 바뀌었을 수 있어 지금 크기로
+                server.send("resize", key, String.valueOf(deviceWidth()), String.valueOf(deviceHeight())).get(30, TimeUnit.SECONDS);
                 ApplicationManager.getApplication().invokeLater(() -> {
                     status.setVisible(false);
                     BirtViewWindows.designerAttached();

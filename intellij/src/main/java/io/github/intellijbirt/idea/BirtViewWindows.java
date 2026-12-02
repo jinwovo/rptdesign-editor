@@ -202,15 +202,19 @@ public abstract class BirtViewWindows implements ToolWindowFactory, DumbAware {
                 return;
             }
             long hwnd = Native.getComponentID(this);
-            int w = deviceWidth();
-            int h = deviceHeight();
             OWNERS.put(view, this);
             ApplicationManager.getApplication().executeOnPooledThread(() -> {
                 BirtDesignerServer server = BirtDesignerServer.getInstance();
                 try {
                     server.send("vattach", view, String.valueOf(hwnd)).get(60, TimeUnit.SECONDS);
-                    server.send("vresize", view, String.valueOf(w), String.valueOf(h)).get(30, TimeUnit.SECONDS);
-                    ApplicationManager.getApplication().invokeLater(() -> status.setVisible(false), ModalityState.any());
+                    // 붙인 뒤의 실제 크기로 — 도구 창을 처음 열 때는 attach 시점에 아직 배치 전이라 크기가 0이고,
+                    //   그 크기를 나중에 보내면 끼운 창이 0으로 줄어 회색만 보임. 크기 변경과 같은 화면 스레드에서 보내 순서도 맞춤
+                    ApplicationManager.getApplication().invokeLater(() -> {
+                        status.setVisible(false);
+                        if (OWNERS.get(view) == this) {
+                            server.send("vresize", view, String.valueOf(deviceWidth()), String.valueOf(deviceHeight()));
+                        }
+                    }, ModalityState.any());
                 } catch (Exception e) {
                     LOG.warn("Could not embed the BIRT view: " + view, e);
                     Throwable c = e.getCause() != null ? e.getCause() : e;

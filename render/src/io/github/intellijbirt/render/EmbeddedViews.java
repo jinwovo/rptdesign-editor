@@ -86,7 +86,10 @@ final class EmbeddedViews {
     }
 
     static void attach(String id, long hwnd) throws Exception {
-        EmbeddedEditors.embed(view(id).shell, hwnd);
+        View v = view(id);
+        EmbeddedEditors.embed(v.shell, hwnd);
+        // 보고 있는 편집기를 활성으로 하고 그 선택을 다시 알려, 보조 창이 그 편집기의 선택을 보이게
+        EmbeddedEditors.refreshActiveEditor();
     }
 
     static void detach(String id) {

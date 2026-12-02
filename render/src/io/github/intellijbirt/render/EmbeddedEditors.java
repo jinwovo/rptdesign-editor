@@ -3,7 +3,9 @@ package io.github.intellijbirt.render;
 import org.eclipse.birt.report.designer.internal.ui.editors.ReportEditorInput;
 import org.eclipse.birt.report.designer.ui.editors.MultiPageReportEditor;
 import org.eclipse.birt.report.designer.ui.editors.pages.ReportScriptFormPage;
+import org.eclipse.birt.report.model.api.IVersionInfo;
 import org.eclipse.birt.report.model.api.ModuleHandle;
+import org.eclipse.birt.report.model.api.ModuleUtil;
 import org.eclipse.birt.report.model.api.activity.ActivityStackListener;
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.gef.EditPart;
@@ -11,6 +13,9 @@ import org.eclipse.gef.GraphicalViewer;
 import org.eclipse.gef.ui.actions.ActionRegistry;
 import org.eclipse.gef.ui.actions.UpdateAction;
 import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.dialogs.IconAndMessageDialog;
+import org.eclipse.jface.dialogs.MessageDialog;
+import org.eclipse.jface.viewers.ISelectionProvider;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CCombo;
 import org.eclipse.swt.custom.CTabFolder;
@@ -28,6 +33,7 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.ui.IEditorPart;
 import org.eclipse.ui.IWorkbenchPage;
+import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.actions.ActionFactory;
@@ -37,8 +43,11 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 실제 BIRT 리포트 편집기를 다른 프로그램(IntelliJ)의 창 안에 끼워 넣음.
@@ -152,16 +161,91 @@ final class EmbeddedEditors {
                 for (Session s : SESSIONS.values()) {
                     if (s.attached && s.shell == shell) {
                         lastHwnd = s.hwnd;
+                        activate(s.part);
                         return;
                     }
                 }
             }
         });
         display.addFilter(SWT.Show, e -> {
+            if (e.widget instanceof Shell && acceptCompatibilityNotice((Shell) e.widget)) {
+                return;
+            }
             if (e.widget instanceof Shell && lastHwnd != 0) {
                 placeDialog((Shell) e.widget);
             }
         });
+    }
+
+    /**
+     * 작업대의 활성 부분을 이 편집기로 — 끼워 넣은 창은 클릭해도 창 활성화 이벤트가 오지 않아 작업대가 활성 부분을 바꾸지 않음.
+     * 보조 창(Property Editor 등)은 활성 부분의 선택을 보여 주므로, 클릭한 편집기를 활성으로 해 둬야 그 편집기의 선택을 따라감
+     */
+    static void activate(IWorkbenchPart part) {
+        IWorkbenchPage page = PlatformUI.getWorkbench().getWorkbenchWindows()[0].getActivePage();
+        if (page.getActivePart() != part) {
+            page.activate(part);
+        }
+    }
+
+    /** 보조 창을 붙인 뒤 — 보고 있는 편집기를 활성으로 하고 지금 선택을 다시 알려, 보조 창이 바로 그 선택의 내용을 보이게 */
+    static void refreshActiveEditor() {
+        Map.Entry<String, Session> active = activeSession();
+        if (active == null) {
+            return;
+        }
+        Session s = active.getValue();
+        activate(s.part);
+        ISelectionProvider provider = s.part.getSite().getSelectionProvider();
+        if (provider != null) {
+            provider.setSelection(provider.getSelection());
+        }
+    }
+
+    /** 편집기를 여는 중인 키와 리포트 파일 (open 안에서만) */
+    private static String openingKey;
+    private static String openingDesign;
+
+    /**
+     * 예전 BIRT로 만든 리포트를 열면 BIRT 편집기가 "하위 호환을 적용해 바뀔 수 있다"는 확인 창을 띄움 (끄는 설정 없음, 취소하면 안 열림).
+     * 그 창이면 보이기 전에 투명하게 하고 OK를 누른 뒤, 같은 문구를 IntelliJ 알림으로 넘김 — @return 처리함
+     */
+    private static boolean acceptCompatibilityNotice(Shell shell) {
+        if (openingKey == null || !(shell.getData() instanceof MessageDialog)) {
+            return false;
+        }
+        MessageDialog dialog = (MessageDialog) shell.getData();
+        // BIRT가 보여 주는 문구와 같은지 — 이 시점이면 BIRT가 같은 검사를 이미 해서 모델 정의가 올라와 있음 (편집기를 열기 전에 부르면 NPE)
+        Set<String> notices = new HashSet<>();
+        String message;
+        try {
+            for (Object info : ModuleUtil.checkVersion(openingDesign)) {
+                notices.add(((IVersionInfo) info).getLocalizedMessage());
+            }
+            Field f = IconAndMessageDialog.class.getDeclaredField("message");
+            f.setAccessible(true);
+            message = (String) f.get(dialog);
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            ex.printStackTrace();
+            return false;
+        }
+        if (message == null || !notices.contains(message)) {
+            return false;
+        }
+        shell.setAlpha(0);
+        App.OUT.println("@@ event\tnotice\t" + openingKey + "\t" + message.replace('\t', ' ').replace('\n', ' '));
+        shell.getDisplay().asyncExec(() -> {
+            if (!shell.isDisposed()) {
+                try {
+                    Method pressed = MessageDialog.class.getDeclaredMethod("buttonPressed", int.class);
+                    pressed.setAccessible(true);
+                    pressed.invoke(dialog, 0);   // OK
+                } catch (ReflectiveOperationException ex) {
+                    ex.printStackTrace();
+                }
+            }
+        });
+        return true;
     }
 
     private static void placeDialog(Shell dialog) {
@@ -359,7 +443,15 @@ final class EmbeddedEditors {
         installKeys(Display.getCurrent());
         installDialogPlacement(Display.getCurrent());
         IWorkbenchPage page = PlatformUI.getWorkbench().getWorkbenchWindows()[0].getActivePage();
-        IEditorPart part = page.openEditor(new ReportEditorInput(new File(design)), EDITOR_ID, true);
+        openingKey = key;
+        openingDesign = design;
+        IEditorPart part;
+        try {
+            part = page.openEditor(new ReportEditorInput(new File(design)), EDITOR_ID, true);
+        } finally {
+            openingKey = null;
+            openingDesign = null;
+        }
         IEditorPart editor = unwrap(part);
         Shell shell = new Shell(Display.getCurrent(), SWT.NO_TRIM | SWT.TOOL);
         shell.setLayout(new FillLayout());
