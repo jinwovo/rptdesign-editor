@@ -1,5 +1,8 @@
 # Rptdesign Editor
 
+[![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/36661?label=JetBrains%20Marketplace)](https://plugins.jetbrains.com/plugin/36661-rptdesign-editor)
+[![Downloads](https://img.shields.io/jetbrains/plugin/d/36661)](https://plugins.jetbrains.com/plugin/36661-rptdesign-editor)
+
 English | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
 An **unofficial** IntelliJ IDEA plugin (plugin name: *Rptdesign Editor*) for editing Eclipse BIRT 4.8 reports (`*.rptdesign`)
@@ -35,6 +38,11 @@ that data source as "invalid manifest" and it cannot be previewed.
 ## Installation
 
 Windows, IntelliJ IDEA 2025.1 or later (verified against 2025.1, 2026.1 and 2026.2)
+
+From JetBrains Marketplace (Full edition):
+> Settings > Plugins > Marketplace > search "Rptdesign Editor" > Install
+
+From a zip (either edition):
 > Settings > Plugins > ⚙ > Install Plugin from Disk > the downloaded zip (do not unzip) > restart
 
 ## Settings (Settings > Tools > BIRT 4.8) — everything works with all fields empty

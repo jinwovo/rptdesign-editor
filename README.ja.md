@@ -1,5 +1,8 @@
 # Rptdesign Editor
 
+[![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/36661?label=JetBrains%20Marketplace)](https://plugins.jetbrains.com/plugin/36661-rptdesign-editor)
+[![Downloads](https://img.shields.io/jetbrains/plugin/d/36661)](https://plugins.jetbrains.com/plugin/36661-rptdesign-editor)
+
 [English](README.md) | [한국어](README.ko.md) | 日本語 | [简体中文](README.zh-CN.md)
 
 IntelliJ IDEA で Eclipse BIRT 4.8 のレポート(`*.rptdesign`)を Eclipse BIRT デザイナーとまったく同じように編集できる **非公式** プラグインです
@@ -35,6 +38,11 @@ BIRT 4.8 デザイナーのエディター内 Preview タブは BIRT 自身が�
 ## インストール
 
 Windows、IntelliJ IDEA 2025.1 以降(2025.1・2026.1・2026.2 で互換性を検証)
+
+JetBrains Marketplace から(フル):
+> Settings > Plugins > Marketplace > 「Rptdesign Editor」を検索 > Install
+
+zip から(どちらの版も):
 > Settings > Plugins > ⚙ > Install Plugin from Disk > ダウンロードした zip(展開しない) > 再起動
 
 ## 設定(Settings > Tools > BIRT 4.8) — すべて空欄のままでも動作します

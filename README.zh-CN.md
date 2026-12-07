@@ -1,5 +1,8 @@
 # Rptdesign Editor
 
+[![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/36661?label=JetBrains%20Marketplace)](https://plugins.jetbrains.com/plugin/36661-rptdesign-editor)
+[![Downloads](https://img.shields.io/jetbrains/plugin/d/36661)](https://plugins.jetbrains.com/plugin/36661-rptdesign-editor)
+
 [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | 简体中文
 
 一个 **非官方** 的 IntelliJ IDEA 插件(插件名:*Rptdesign Editor*),可以像在 Eclipse BIRT 设计器中一样编辑
@@ -33,6 +36,11 @@ BIRT 4.8 设计器编辑器内的 Preview 标签页已被 BIRT 自身禁用(Bugz
 ## 安装
 
 Windows,IntelliJ IDEA 2025.1 或更高版本(已在 2025.1、2026.1、2026.2 上验证兼容性)
+
+从 JetBrains Marketplace 安装(完整版):
+> Settings > Plugins > Marketplace > 搜索 "Rptdesign Editor" > Install
+
+从 zip 安装(两个版本均可):
 > Settings > Plugins > ⚙ > Install Plugin from Disk > 下载的 zip(无需解压) > 重启
 
 ## 设置(Settings > Tools > BIRT 4.8) — 所有项留空也能正常使用
